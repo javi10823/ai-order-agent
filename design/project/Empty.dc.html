@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspace — new request</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.88}
+.t-light{--bg:#F4F5F7;--surface:#FFFFFF;--surface2:#F8F9FB;--border:#E2E5EA;--text:#111827;--muted:#59616F;--accent:#2F5BEA;--accentText:#FFFFFF;--accentSoft:#EAF0FF;--ok:#17734A;--okSoft:#E6F4EC;--warn:#8A5300;--warnSoft:#FFF5E0;--warnBorder:#F0D193;--err:#B42318;--errSoft:#FDECEA;--ai:#5B3FD6;--aiSoft:#EFEBFF;--tool:#0B6874;--toolSoft:#E2F3F5;--det:#3A4250;--detSoft:#ECEEF2;--human:#8A5300;--humanSoft:#FFF5E0;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07)}
+.t-dark{--bg:#0C0F14;--surface:#141920;--surface2:#191F28;--border:#27303B;--text:#E7EAF0;--muted:#9AA4B3;--accent:#7D9BFF;--accentText:#0C0F14;--accentSoft:#1C2541;--ok:#52C48D;--okSoft:#11281E;--warn:#F2B64C;--warnSoft:#272010;--warnBorder:#57421A;--err:#F7857C;--errSoft:#2B1614;--ai:#B0A0FF;--aiSoft:#221C3B;--tool:#62D0DB;--toolSoft:#0F282C;--det:#C5CCD6;--detSoft:#1F2631;--human:#F2B64C;--humanSoft:#272010;--shadow:0 1px 2px rgba(0,0,0,.45)}
+.app{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.num{font-variant-numeric:tabular-nums}
+textarea,select,button{font-family:inherit}
+textarea::placeholder{color:var(--muted)}
+</style>
+</helmet>
+<div class="app {{themeClass}}" style="min-height: 1100px; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border)">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <div aria-hidden="true" style="width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: var(--accentText); display: flex; align-items: center; justify-content: center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"></path><path d="M3 8l9 5 9-5M12 13v8"></path></svg>
+    </div>
+    <div>
+      <div style="font-weight: 600; font-size: 15px; letter-spacing: -0.01em">AI Order Agent</div>
+      <div style="font-size: 12px; color: var(--muted)">Intelligent order processing</div>
+    </div>
+  </div>
+  <nav aria-label="Main" style="display: flex; gap: 4px; padding: 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px">
+    <a href="Empty.dc.html" aria-current="page" style="text-decoration: none; padding: 8px 16px; min-height: 20px; border-radius: 7px; font-size: 14px; font-weight: 600; background: var(--surface); color: var(--text); box-shadow: var(--shadow)">Workspace</a>
+    <a href="Orders.dc.html" style="text-decoration: none; padding: 8px 16px; min-height: 20px; border-radius: 7px; font-size: 14px; font-weight: 500; color: var(--muted)">Orders</a>
+  </nav>
+  <div style="display: flex; align-items: center; gap: 10px">
+    <span style="font-size: 12px; color: var(--muted); padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px">Local demo · SQLite</span>
+    <button type="button" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <sc-if value="{{isDark}}" hint-placeholder-val="{{ false }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </sc-if>
+      <sc-if value="{{isLight}}" hint-placeholder-val="{{ true }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </sc-if>
+    </button>
+  </div>
+</header>
+
+<main style="display: flex; flex-wrap: wrap; gap: 20px; padding: 20px 24px 32px; align-items: flex-start; width: 100%; max-width: 1640px; box-sizing: border-box; margin: 0 auto">
+
+  <section aria-labelledby="req-h" style="flex: 1 1 300px; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column; gap: 16px">
+    <div>
+      <h2 id="req-h" style="margin: 0; font-size: 15px; font-weight: 600">Incoming purchase request</h2>
+      <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45">Paste an email, WhatsApp message or sales-rep note. English or Spanish.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="ex" style="font-size: 12px; font-weight: 600; color: var(--muted)">Example request</label>
+      <select id="ex" style="height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 14px">
+        <option>Choose an example…</option>
+        <option>EN · Standard order — Northern Coffee</option>
+        <option>ES · Insufficient stock (Ethiopia)</option>
+        <option>EN · Unknown customer</option>
+        <option>ES · Ambiguous product</option>
+        <option>EN · Missing quantity</option>
+        <option>EN · Discount override attempt</option>
+        <option>EN · Prompt injection / approval bypass</option>
+      </select>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="msg" style="font-size: 12px; font-weight: 600; color: var(--muted)">Message</label>
+      <textarea id="msg" rows="9" placeholder="Hi, this is Martin from Northern Coffee Distribution. I need 20 boxes of Brazil coffee…" style="resize: vertical; padding: 12px; border-radius: 8px; border: 2px solid var(--accent); background: var(--surface2); color: var(--text); font-size: 14px; line-height: 1.55"></textarea>
+      <div class="num" style="display: flex; justify-content: flex-end; font-size: 12px; color: var(--muted)"><span>0 / 4,000</span></div>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <button type="button" style="flex: 1; height: 44px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accentText); font-size: 14px; font-weight: 600; cursor: pointer">Process order</button>
+      <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer">Clear</button>
+    </div>
+    <div style="display: flex; gap: 10px; padding: 12px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); font-size: 12px; color: var(--muted); line-height: 1.5">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      <span>The message is treated as untrusted data. It cannot approve orders, change prices or override discounts.</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="prop-h" style="flex: 999 1 560px; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 48px 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; min-height: 620px; box-sizing: border-box; justify-content: center">
+    <div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 14px; background: var(--accentSoft); color: var(--accent); display: flex; align-items: center; justify-content: center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg>
+    </div>
+    <h2 id="prop-h" style="margin: 8px 0 0; font-size: 18px; font-weight: 600">No order proposal yet</h2>
+    <p style="margin: 0; max-width: 460px; font-size: 14px; color: var(--muted); line-height: 1.55">Paste a request and press Process order. The agent interprets it, checks customers, catalog and stock, and prepares a proposal for you to approve.</p>
+    <ol style="list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; width: 100%; max-width: 720px; text-align: left">
+      <li style="padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2)"><div style="font-size: 11px; font-weight: 600; color: var(--ai)">1 · AI</div><div style="font-size: 13px; font-weight: 600; margin-top: 6px">Interpret</div><div style="font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45">Customer, products, quantities, dates</div></li>
+      <li style="padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2)"><div style="font-size: 11px; font-weight: 600; color: var(--tool)">2 · Tools</div><div style="font-size: 13px; font-weight: 600; margin-top: 6px">Resolve</div><div style="font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45">Read-only lookups in the database</div></li>
+      <li style="padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2)"><div style="font-size: 11px; font-weight: 600; color: var(--det)">3 · Deterministic</div><div style="font-size: 13px; font-weight: 600; margin-top: 6px">Validate and price</div><div style="font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45">Stock, discount, totals in code</div></li>
+      <li style="padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2)"><div style="font-size: 11px; font-weight: 600; color: var(--human)">4 · Human</div><div style="font-size: 13px; font-weight: 600; margin-top: 6px">Approve</div><div style="font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45">Nothing is created without you</div></li>
+    </ol>
+  </section>
+
+  <aside aria-labelledby="trace-h" style="flex: 1 1 300px; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column; gap: 12px">
+    <h2 id="trace-h" style="margin: 0; font-size: 15px; font-weight: 600">Execution trace</h2>
+    <p style="margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5">Each step the agent takes appears here: AI interpretation, tool calls, deterministic checks and human decisions, with latency and token usage.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; font-weight: 600; margin-top: 4px">
+      <span style="padding: 3px 8px; border-radius: 6px; background: var(--aiSoft); color: var(--ai)">AI</span>
+      <span style="padding: 3px 8px; border-radius: 6px; background: var(--toolSoft); color: var(--tool)">Tool</span>
+      <span style="padding: 3px 8px; border-radius: 6px; background: var(--detSoft); color: var(--det)">Deterministic</span>
+      <span style="padding: 3px 8px; border-radius: 6px; background: var(--humanSoft); color: var(--human)">Human</span>
+    </div>
+  </aside>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dark: null }; }
+  renderVals() {
+    const dark = this.state.dark !== null ? this.state.dark : (this.props.dark ?? false);
+    return {
+      themeClass: dark ? 't-dark' : 't-light',
+      isDark: dark, isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rejected, unknown customer and failed states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.88}
+.t-light{--bg:#F4F5F7;--surface:#FFFFFF;--surface2:#F8F9FB;--border:#E2E5EA;--text:#111827;--muted:#59616F;--accent:#2F5BEA;--accentText:#FFFFFF;--accentSoft:#EAF0FF;--err:#B42318;--errSoft:#FDECEA;--neutralSoft:#ECEEF2;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07)}
+.t-dark{--bg:#0C0F14;--surface:#141920;--surface2:#191F28;--border:#27303B;--text:#E7EAF0;--muted:#9AA4B3;--accent:#7D9BFF;--accentText:#0C0F14;--accentSoft:#1C2541;--err:#F7857C;--errSoft:#2B1614;--neutralSoft:#1F2631;--shadow:0 1px 2px rgba(0,0,0,.45)}
+.app{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+button{font-family:inherit}
+</style>
+</helmet>
+<div class="app {{themeClass}}" style="min-height: 720px; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border)">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <div aria-hidden="true" style="width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: var(--accentText); display: flex; align-items: center; justify-content: center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"></path><path d="M3 8l9 5 9-5M12 13v8"></path></svg>
+    </div>
+    <div>
+      <div style="font-weight: 600; font-size: 15px; letter-spacing: -0.01em">AI Order Agent</div>
+      <div style="font-size: 12px; color: var(--muted)">Proposal panel · other outcomes</div>
+    </div>
+  </div>
+  <button type="button" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer">
+    <sc-if value="{{isDark}}" hint-placeholder-val="{{ false }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+    </sc-if>
+    <sc-if value="{{isLight}}" hint-placeholder-val="{{ true }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+    </sc-if>
+  </button>
+</header>
+
+<main style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; padding: 24px; width: 100%; max-width: 1640px; box-sizing: border-box; margin: 0 auto; align-items: start">
+
+  <section aria-labelledby="rej-h" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+      <h2 id="rej-h" style="margin: 0; font-size: 16px; font-weight: 600">Order rejected</h2>
+      <span style="font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--neutralSoft); color: var(--muted)">Rejected</span>
+    </div>
+    <p style="margin: 0; font-size: 14px; line-height: 1.55">Proposal <span class="mono">PRP-7F3A · v1</span> for Northern Coffee Distribution was rejected.</p>
+    <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.7">
+      <li>No order was created.</li>
+      <li>Inventory was not modified.</li>
+      <li>The execution is closed; a new request starts a new execution.</li>
+    </ul>
+    <a href="Empty.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; background: var(--accent); color: var(--accentText); font-size: 14px; font-weight: 600; text-decoration: none">New request</a>
+  </section>
+
+  <section aria-labelledby="unk-h" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+      <h2 id="unk-h" style="margin: 0; font-size: 16px; font-weight: 600">Customer not found</h2>
+      <span style="font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--accentSoft); color: var(--accent)">Needs clarification</span>
+    </div>
+    <p style="margin: 0; font-size: 14px; line-height: 1.55">No active customer matches “Café Las Palmas”. The agent will not create a customer or guess one.</p>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="cust" style="font-size: 12px; font-weight: 600; color: var(--muted)">Which customer is this order for?</label>
+      <textarea id="cust" rows="2" style="resize: vertical; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 14px; font-family: inherit">Es para Independent Coffee Shop.</textarea>
+    </div>
+    <a href="Main.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; background: var(--accent); color: var(--accentText); font-size: 14px; font-weight: 600; text-decoration: none">Send clarification</a>
+  </section>
+
+  <section aria-labelledby="fail-h" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+      <h2 id="fail-h" style="margin: 0; font-size: 16px; font-weight: 600">Could not process the request</h2>
+      <span style="font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--errSoft); color: var(--err)">Failed</span>
+    </div>
+    <div role="alert" style="padding: 12px; border-radius: 8px; background: var(--errSoft); font-size: 13px; line-height: 1.5">The language model did not answer within 30 seconds. One automatic retry also timed out.</div>
+    <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 12px">
+      <dt style="color: var(--muted)">Error code</dt><dd class="mono" style="margin: 0; text-align: right">LLM_TIMEOUT</dd>
+      <dt style="color: var(--muted)">Execution</dt><dd class="mono" style="margin: 0; text-align: right">exe_0d8f62aa</dd>
+      <dt style="color: var(--muted)">Side effects</dt><dd style="margin: 0; text-align: right">None · nothing was written</dd>
+    </dl>
+    <div style="display: flex; gap: 8px">
+      <button type="button" style="flex: 1; height: 44px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accentText); font-size: 14px; font-weight: 600; cursor: pointer">Retry</button>
+      <a href="Empty.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none">Edit request</a>
+    </div>
+  </section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dark: null }; }
+  renderVals() {
+    const dark = this.state.dark !== null ? this.state.dark : (this.props.dark ?? false);
+    return {
+      themeClass: dark ? 't-dark' : 't-light',
+      isDark: dark, isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>

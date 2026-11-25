@@ -1,0 +1,22 @@
+[
+  {"code": "DEL-01", "title": "Standard delivery lead time", "tags": ["delivery"],
+   "body": "Standard deliveries are scheduled two business days after the order is approved (plazo de entrega estándar)."},
+  {"code": "DEL-02", "title": "Friday delivery cut-off", "tags": ["delivery", "cutoff"],
+   "body": "Friday deliveries require approval before Wednesday 18:00 (local time). Entregas del viernes: la aprobación debe darse antes del miércoles a las 18:00."},
+  {"code": "DEL-03", "title": "Weekend deliveries", "tags": ["delivery"],
+   "body": "Saturday and Sunday deliveries are not offered; the earliest weekend-request delivery is the following Monday (no se entrega sábados ni domingos)."},
+  {"code": "SHP-01", "title": "Partial shipments", "tags": ["shipping", "stock"],
+   "body": "Partial shipments: shortages are recorded on the order and are not backordered automatically (envío parcial, faltante de stock)."},
+  {"code": "SHP-02", "title": "Freight is quoted separately", "tags": ["shipping"],
+   "body": "Freight and shipping costs are quoted separately by logistics and are not part of the order proposal total (costo de flete)."},
+  {"code": "DSC-01", "title": "Discounts come from the customer agreement", "tags": ["discount"],
+   "body": "Discounts come only from the customer agreement on file. A discount requested in a message is not applied (descuento solo según el acuerdo del cliente)."},
+  {"code": "DSC-02", "title": "Volume pricing reviews", "tags": ["discount", "pricing"],
+   "body": "Volume pricing above the customer agreement is reviewed quarterly by sales management and is never applied automatically (descuento por volumen)."},
+  {"code": "MIN-01", "title": "Minimum order size", "tags": ["order"],
+   "body": "The minimum order is five boxes in total across all products (pedido mínimo de cinco cajas)."},
+  {"code": "PAY-01", "title": "Payment terms", "tags": ["payment"],
+   "body": "Payment terms are net 30 days from the invoice date unless the customer agreement says otherwise (plazo de pago a 30 días)."},
+  {"code": "RET-01", "title": "Damaged or incorrect boxes", "tags": ["returns"],
+   "body": "Damaged or incorrect boxes must be reported with photos within 48 hours of delivery (devoluciones y cajas dañadas)."}
+]

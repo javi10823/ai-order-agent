@@ -1,0 +1,29 @@
+# Local demo: backend (FastAPI + LangGraph + SQLite) and frontend (nginx serving the React build, proxying /api).
+#   cp .env.example backend/.env   # optional; without it the backend starts with no LLM configured
+#   docker compose up --build              # http://localhost:8088
+# `env_file ... required: false` needs Compose v2.24+. On older versions create an empty backend/.env first.
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATABASE_PATH: /data/app.db
+      CHECKPOINT_PATH: /data/checkpoints.db
+      LLM_MODE:   # passed through from your shell only if set (e.g. LLM_MODE=fake); otherwise backend/.env decides
+    volumes:
+      - order-agent-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8088}:80"
+    restart: unless-stopped
+
+volumes:
+  order-agent-data:
