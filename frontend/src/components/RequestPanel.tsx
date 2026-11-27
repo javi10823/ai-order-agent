@@ -4,6 +4,7 @@ import { formatCount, formatDateTime } from '../lib/format'
 import type { Busy } from '../lib/panel'
 import type { AgentResponse } from '../types/api'
 import { Lock, Spinner } from './icons'
+import { t, type Key } from '../i18n'
 
 interface Props {
   response: AgentResponse | null
@@ -28,24 +29,24 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
 
   const dl = response ? (
     <dl className="dl">
-      <dt>Execution</dt>
+      <dt>{t('req.execution')}</dt>
       <dd className="mono">{response.execution_id}</dd>
       {started && (
         <>
-          <dt>Started</dt>
+          <dt>{t('req.started')}</dt>
           <dd className="num">{formatDateTime(started)}</dd>
         </>
       )}
       {status === 'NEEDS_CLARIFICATION' && (
         <>
-          <dt>Checkpoint</dt>
-          <dd>Saved · resumable after refresh</dd>
+          <dt>{t('req.checkpoint')}</dt>
+          <dd>{t('req.checkpointValue')}</dd>
         </>
       )}
       {status === 'COMPLETED' && (
         <>
-          <dt>Approved by</dt>
-          <dd>Operator (local demo)</dd>
+          <dt>{t('req.approvedBy')}</dt>
+          <dd>{t('req.approvedByValue')}</dd>
         </>
       )}
     </dl>
@@ -55,17 +56,17 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
     return (
       <section className="card area-a" aria-labelledby="req-h">
         <div>
-          <h2 id="req-h" className="h-a">Incoming purchase request</h2>
-          {status === 'NEEDS_CLARIFICATION' && <p className="sub" style={{ marginTop: 4 }}>Original message, kept read-only while the execution is open.</p>}
+          <h2 id="req-h" className="h-a">{t('req.title')}</h2>
+          {status === 'NEEDS_CLARIFICATION' && <p className="sub" style={{ marginTop: 4 }}>{t('req.readonly')}</p>}
         </div>
-        <blockquote className="quote">{text || <span style={{ color: 'var(--muted)' }}>Original message not available after refresh.</span>}</blockquote>
+        <blockquote className="quote">{text || <span style={{ color: 'var(--muted)' }}>{t('req.notAvailable')}</span>}</blockquote>
         {text && (
           <div className="num" style={{ display: 'flex', justifyContent: 'flex-end', fontSize: 12, color: 'var(--muted)' }}>
             <span>{formatCount(text.length)} / {formatCount(MAX_MESSAGE_CHARS)}</span>
           </div>
         )}
         <button type="button" className={status === 'NEEDS_CLARIFICATION' ? 'btn' : 'btn btn-primary'} onClick={onNew} style={{ fontWeight: status === 'NEEDS_CLARIFICATION' ? 500 : 600 }}>
-          {status === 'NEEDS_CLARIFICATION' ? 'Start a new request' : 'New request'}
+          {status === 'NEEDS_CLARIFICATION' ? t('req.startNew') : t('common.newRequest')}
         </button>
         {dl}
       </section>
@@ -78,12 +79,12 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
   return (
     <section className="card area-a" aria-labelledby="req-h">
       <div>
-        <h2 id="req-h" className="h-a">Incoming purchase request</h2>
-        {!locked && <p className="sub" style={{ marginTop: 4 }}>Paste an email, WhatsApp message or sales-rep note. English or Spanish.</p>}
+        <h2 id="req-h" className="h-a">{t('req.title')}</h2>
+        {!locked && <p className="sub" style={{ marginTop: 4 }}>{t('req.sub')}</p>}
       </div>
       {!locked && (
         <div className="field">
-          <label htmlFor="ex" className="label">Example request</label>
+          <label htmlFor="ex" className="label">{t('req.example')}</label>
           <select
             id="ex"
             className="select"
@@ -95,22 +96,22 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
               if (ex) onDraft(ex.message)
             }}
           >
-            <option value="">Choose an example…</option>
+            <option value="">{t('req.chooseExample')}</option>
             {EXAMPLES.map((x) => (
-              <option key={x.id} value={x.id}>{x.label}</option>
+              <option key={x.id} value={x.id}>{t(`ex.${x.id}` as Key)}</option>
             ))}
           </select>
         </div>
       )}
       <div className="field">
-        <label htmlFor="msg" className="label">Message</label>
+        <label htmlFor="msg" className="label">{t('req.message')}</label>
         <textarea
           id="msg"
           className="textarea"
           rows={9}
           readOnly={locked || awaiting}
           value={locked || awaiting ? text : draft}
-          placeholder="Hi, this is Martin from Northern Coffee Distribution. I need 20 boxes of Brazil coffee…"
+          placeholder={t('req.placeholder')}
           aria-describedby="msg-count"
           onChange={(e) => {
             setExample('')
@@ -122,34 +123,34 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
             <span>{formatCount((awaiting ? text : draft).length)} / {formatCount(MAX_MESSAGE_CHARS)}</span>
           </div>
         )}
-        {awaiting && <p className="small">This request is waiting for your decision. Approve or reject the proposal, or press Clear to start a new request.</p>}
+        {awaiting && <p className="small">{t('req.awaitingHint')}</p>}
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <button type="button" className="btn btn-primary btn-flex" disabled={locked || !canProcess} aria-busy={locked} onClick={onProcess}>
           {locked ? (
             <>
               <Spinner className="spin" size={16} />
-              Processing…
+              {t('req.processing')}
             </>
           ) : (
-            'Process order'
+            t('req.process')
           )}
         </button>
         {!locked && (
           <button type="button" className="btn" style={{ padding: '0 16px', fontWeight: 500 }} onClick={() => { setExample(''); onNew() }}>
-            Clear
+            {t('req.clear')}
           </button>
         )}
       </div>
       {locked ? (
-        <p className="small">Input and buttons are locked until the run returns, so the same request cannot be submitted twice.</p>
+        <p className="small">{t('req.locked')}</p>
       ) : (
         <div className="note">
           <Lock size={16} style={{ flex: 'none', marginTop: 1 }} />
-          <span>The message is treated as untrusted data. It cannot approve orders, change prices or override discounts.</span>
+          <span>{t('req.untrusted')}</span>
         </div>
       )}
-      <p className="sr-only" role="status" aria-live="polite">{locked ? 'Processing request' : ''}</p>
+      <p className="sr-only" role="status" aria-live="polite">{locked ? t('req.srProcessing') : ''}</p>
       {dl}
     </section>
   )

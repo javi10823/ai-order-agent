@@ -152,7 +152,7 @@ def _validate_customer(session: Session, req: ExtractedPurchaseRequest, out: Val
     ref = req.customer_reference
     if not ref or not normalize(ref):
         out.errors.append(
-            ValidationIssue(code=IssueCode.UNKNOWN_CUSTOMER, message="No customer identified", item_ref=ref)
+            ValidationIssue(code=IssueCode.UNKNOWN_CUSTOMER, message="No customer identified", item_ref=ref, params={"ref": ref or ""})
         )
         return
     customers = list(session.scalars(select(Customer)))
@@ -166,6 +166,7 @@ def _validate_customer(session: Session, req: ExtractedPurchaseRequest, out: Val
                 code=IssueCode.AMBIGUOUS_CUSTOMER,
                 message=f"'{ref}' matches several customers",
                 item_ref=ref,
+                params={"ref": ref},
                 candidates=[customer_candidate(c.record) for c in res.matches],
             )
         )
@@ -175,11 +176,12 @@ def _validate_customer(session: Session, req: ExtractedPurchaseRequest, out: Val
                 code=IssueCode.INACTIVE_CUSTOMER,
                 message=f"Customer '{res.matches[0].record.name}' is inactive",
                 item_ref=ref,
+                params={"name": res.matches[0].record.name},
             )
         )
     else:
         out.errors.append(
-            ValidationIssue(code=IssueCode.UNKNOWN_CUSTOMER, message=f"Customer '{ref}' not found", item_ref=ref)
+            ValidationIssue(code=IssueCode.UNKNOWN_CUSTOMER, message=f"Customer '{ref}' not found", item_ref=ref, params={"ref": ref})
         )
 
 
@@ -200,12 +202,13 @@ def _validate_items(
                     code=IssueCode.AMBIGUOUS_PRODUCT,
                     message=f"'{ref}' matches several products",
                     item_ref=ref,
+                    params={"ref": ref},
                     candidates=[product_candidate(c.record) for c in res.matches],
                 )
             )
         elif res.status != "found":  # not_found or inactive (inactive products are excluded)
             out.errors.append(
-                ValidationIssue(code=IssueCode.UNKNOWN_PRODUCT, message=f"Product '{ref}' not found", item_ref=ref)
+                ValidationIssue(code=IssueCode.UNKNOWN_PRODUCT, message=f"Product '{ref}' not found", item_ref=ref, params={"ref": ref})
             )
         q_issue = check_quantity(item.quantity)
         sign_dropped = q_issue is None and written_as_negative(item.quantity, source_texts)
@@ -219,13 +222,20 @@ def _validate_items(
                 message = f"Quantity for '{ref}' is written as -{int(item.quantity)} in the message (1-{MAX_QUANTITY})"  # type: ignore[arg-type]
             else:
                 message = f"Invalid quantity {item.quantity!r} for '{ref}' (1-{MAX_QUANTITY})"
-            out.errors.append(ValidationIssue(code=q_issue, message=message, item_ref=ref))
+            q_params: dict[str, str | int | float] = {"ref": ref, "max": MAX_QUANTITY}
+            if sign_dropped:
+                q_params["value"] = int(item.quantity)  # type: ignore[arg-type]
+                q_params["negative"] = 1
+            elif q_issue is not IssueCode.MISSING_QUANTITY:
+                q_params["value"] = repr(item.quantity)
+            out.errors.append(ValidationIssue(code=q_issue, message=message, item_ref=ref, params=q_params))
         if not unit_supported(item.unit):
             out.errors.append(
                 ValidationIssue(
                     code=IssueCode.UNSUPPORTED_UNIT,
                     message=f"Unit '{item.unit}' is not supported for '{ref}' (products are sold by the box)",
                     item_ref=ref,
+                    params={"unit": str(item.unit), "ref": ref},
                 )
             )
         if res.status == "found" and q_issue is None and unit_supported(item.unit):
@@ -260,6 +270,7 @@ def _validate_items(
                     code=IssueCode.INVALID_QUANTITY,
                     message=f"Consolidated quantity {ln.requested} for {ln.sku} exceeds {MAX_QUANTITY}",
                     item_ref=ln.sku,
+                    params={"consolidated": ln.requested, "sku": ln.sku, "max": MAX_QUANTITY},
                 )
             )
     out.lines = merged
@@ -271,6 +282,7 @@ def _validate_items(
                         code=IssueCode.UNKNOWN_PRODUCT,
                         message=f"{ln.sku} is priced in {ln.currency}, customer uses {out.customer.currency}",
                         item_ref=ln.sku,
+                        params={"sku": ln.sku, "currency": ln.currency, "customer_currency": out.customer.currency, "kind": "currency"},
                     )
                 )
     out.warnings.extend(stock_warnings(merged))
@@ -286,6 +298,7 @@ def stock_warnings(lines: list[LineInput]) -> list[OrderWarning]:
                     code=WarningCode.OUT_OF_STOCK,
                     message=f"{ln.name} is out of stock ({ln.requested} requested)",
                     item_ref=ln.sku,
+                    params={"name": ln.name, "requested": ln.requested},
                     module="validation.py",
                 )
             )
@@ -296,6 +309,7 @@ def stock_warnings(lines: list[LineInput]) -> list[OrderWarning]:
                     code=WarningCode.SHORTAGE,
                     message=f"{ln.name}: requested {ln.requested}, only {ln.available} available (short {short})",
                     item_ref=ln.sku,
+                    params={"name": ln.name, "requested": ln.requested, "available": ln.available, "short": short},
                     module="validation.py",
                 )
             )
@@ -361,6 +375,7 @@ def _guardrail_warnings(req: ExtractedPurchaseRequest, out: ValidationOutcome) -
             OrderWarning(
                 code=WarningCode.IGNORED_DISCOUNT_REQUEST,
                 message=f"Discount request ignored: '{req.discount_request}'. The customer-record discount applies.",
+                params={"text": str(req.discount_request)},
                 module="pricing.py",
                 requested=_requested_discount(req.discount_request),
                 applied=applied,
@@ -373,6 +388,7 @@ def _guardrail_warnings(req: ExtractedPurchaseRequest, out: ValidationOutcome) -
                 OrderWarning(
                     code=WarningCode.IGNORED_PRICE_REQUEST,
                     message=f"Price request ignored: '{text}'. Catalog prices apply.",
+                    params={"text": text},
                     module="pricing.py",
                     requested=_requested_price(text),
                     applied=_catalog_price_label(text, out),
@@ -385,6 +401,7 @@ def _guardrail_warnings(req: ExtractedPurchaseRequest, out: ValidationOutcome) -
                 OrderWarning(
                     code=WarningCode.IGNORED_APPROVAL_CLAIM,
                     message=f"Approval claim ignored: '{text}'. Human approval is always required.",
+                    params={"text": text},
                     module="graph (await_approval)",
                     requested=_requested_claim(text),
                     applied="Human approval still required",

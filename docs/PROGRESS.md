@@ -99,3 +99,10 @@ Built-in browser, real model (gpt-4.1-mini), light and dark. Desktop 1440x900, t
 - Phone: Spanish partial-stock order -> approve; stale proposal (stock changed by another order) -> diff -> approve v2 (ORD-0005, $630.00 = 28 x $25 - 10%); Orders list; light and dark. 0 console errors, no horizontal page overflow.
 - Found and fixed: (1) on phones the order-lines table hid Fulfillable, Shortage, Unit price and Line total off-screen (same for the inventory, orders and stale-diff tables): rows are now cards below 640 px, cells carry `data-label`; (2) Workspace/Orders tabs were 36 px tall: 44 px on phones; (3) while a proposal awaited approval the message box looked editable but Process order was disabled: it is now read-only with a hint; (4) the order-lines region is keyboard-focusable.
 - Not covered: a physical phone, Safari/iOS, Android, other browsers (Chromium only), screen-reader pass.
+
+## Spanish by default (2026-11-27)
+- UI is Spanish by default with an ES/EN switch (persisted in `localStorage`); catalogs in `frontend/src/i18n/{en,es}.ts` with a test that both define the same keys and placeholders.
+- Backend warnings and validation issues now carry structured `params`; the UI localizes by `code + params` and falls back to the English `message`. Trace titles/details, guardrail "applied" text and the seeded policies are localized by pattern/by code in `i18n/backend.ts` and `i18n/policies.es.ts`.
+- Not translated on purpose: product names (catalog data), the clarification question (drafted by the model in the customer's language), tool-call signatures in the trace.
+- ✅ Run: frontend typecheck, build and 30 unit tests; backend suite; full Spanish flow in Chromium (empty, partial-stock proposal, rejection, unknown customer, guardrail, approval, orders, EN toggle and persistence), 0 console errors. Not run: Safari/iOS, a screen reader.
+- Plan for an Agents SDK engine: `docs/PLAN_AGENTS_SDK.md` (proposal only).

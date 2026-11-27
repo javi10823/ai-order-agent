@@ -1,4 +1,5 @@
 import type { AgentResponse, DecisionKind, ErrorResponse, HealthResponse, OrderOut } from '../types/api'
+import { t } from '../i18n'
 
 const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
 
@@ -33,7 +34,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
     })
   } catch {
-    throw new ApiFailure(0, 'NETWORK_ERROR', 'Could not reach the server. Is the backend running?', null, null)
+    throw new ApiFailure(0, 'NETWORK_ERROR', t('err.NETWORK_ERROR'), null, null)
   }
   const headerCid = res.headers.get('X-Correlation-ID')
   let body: unknown = null
@@ -55,7 +56,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       err?.correlation_id ?? headerCid,
     )
   }
-  if (body === null) throw new ApiFailure(res.status, 'INVALID_RESPONSE', 'The server returned an unreadable response.', null, headerCid)
+  if (body === null) throw new ApiFailure(res.status, 'INVALID_RESPONSE', t('err.INVALID_RESPONSE'), null, headerCid)
   return body as T
 }
 

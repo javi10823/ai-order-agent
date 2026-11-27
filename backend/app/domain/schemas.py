@@ -66,13 +66,16 @@ class ValidationIssue(BaseModel):
     code: IssueCode
     message: str
     item_ref: str | None = None
+    # Structured values behind `message` (the UI localizes by code + params; `message` stays English).
+    params: dict[str, str | int | float] = Field(default_factory=dict)
     candidates: list[IssueCandidate] = Field(default_factory=list)
 
 
 class OrderWarning(BaseModel):
     code: WarningCode
-    message: str  # full sentence for logs / trace
+    message: str  # full sentence for logs / trace (English; the UI localizes by code + params)
     item_ref: str | None = None
+    params: dict[str, str | int | float] = Field(default_factory=dict)
     module: str | None = None  # which deterministic module enforced it (Guardrail screen)
     # Structured fields for IGNORED_* warnings (Guardrail table: asked for / applied instead / enforced by)
     requested: str | None = None

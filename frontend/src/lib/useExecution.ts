@@ -3,6 +3,7 @@ import { ApiFailure, api } from '../api/client'
 import type { AgentResponse, DecisionKind, OrderProposal } from '../types/api'
 import { isStale } from './diff'
 import type { Busy } from './panel'
+import { t } from '../i18n'
 
 export interface ExecState {
   response: AgentResponse | null
@@ -29,7 +30,7 @@ const INITIAL: ExecState = {
 }
 
 const asFailure = (e: unknown): ApiFailure =>
-  e instanceof ApiFailure ? e : new ApiFailure(0, 'UNEXPECTED_ERROR', e instanceof Error ? e.message : 'Unexpected error', null, null)
+  e instanceof ApiFailure ? e : new ApiFailure(0, 'UNEXPECTED_ERROR', e instanceof Error ? e.message : t('err.UNEXPECTED_ERROR'), null, null)
 
 /** Pulls the current proposal out of a 409 STALE_PROPOSAL body (shape per PLAN section 14: "returns current proposal"). */
 export function proposalFromDetails(details: Record<string, unknown> | null): OrderProposal | null {

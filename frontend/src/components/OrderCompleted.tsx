@@ -1,6 +1,7 @@
 import { formatDate, formatDateTime, formatMoney, formatOrderId } from '../lib/format'
 import type { AgentResponse, OrderProposal } from '../types/api'
 import { CheckCircle } from './icons'
+import { t } from '../i18n'
 
 interface Props {
   response: AgentResponse
@@ -13,7 +14,7 @@ export function OrderCompleted({ response, proposal, onViewOrders }: Props) {
   if (!order) {
     return (
       <section className="card area-b" aria-labelledby="ord-h" style={{ padding: 24 }}>
-        <h2 id="ord-h" className="h-b">Order completed</h2>
+        <h2 id="ord-h" className="h-b">{t('done.title')}</h2>
         <p className="sub" style={{ marginTop: 8 }}>{response.message}</p>
       </section>
     )
@@ -25,32 +26,32 @@ export function OrderCompleted({ response, proposal, onViewOrders }: Props) {
       <div role="status" style={{ margin: '20px 24px 0', display: 'flex', gap: 14, alignItems: 'flex-start', padding: 16, borderRadius: 10, background: 'var(--okSoft)', border: '1px solid var(--okBorder)' }}>
         <CheckCircle size={22} style={{ flex: 'none', color: 'var(--ok)' }} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 id="ord-h" style={{ fontSize: 16, fontWeight: 600, color: 'var(--ok)' }}>Order {oid} created</h2>
+          <h2 id="ord-h" style={{ fontSize: 16, fontWeight: 600, color: 'var(--ok)' }}>{t('done.created', { id: oid })}</h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, lineHeight: 1.5 }}>
-            Stock and commercial conditions were re-checked at approval{proposal ? ` and matched proposal v${proposal.version}` : ''}. Order and inventory were written in one transaction.
+            {t('done.rechecked', { matched: proposal ? t('done.matched', { v: proposal.version }) : '' })}
           </p>
         </div>
-        <span className="pill" style={{ flex: 'none', background: 'var(--surface)', color: 'var(--ok)' }}>Completed</span>
+        <span className="pill" style={{ flex: 'none', background: 'var(--surface)', color: 'var(--ok)' }}>{t('done.pill')}</span>
       </div>
 
       <div className="b-facts">
-        <div><div className="fact-l">Customer</div><div className="fact-v">{order.customer_name}</div></div>
-        <div><div className="fact-l">Delivery</div><div className="fact-v num">{formatDate(order.requested_delivery_date) ?? 'Not specified'}</div></div>
-        <div><div className="fact-l">Created</div><div className="fact-v num">{formatDateTime(order.created_at)}</div></div>
-        <div><div className="fact-l">Payable total</div><div className="num" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>{formatMoney(order.total, order.currency)}</div></div>
+        <div><div className="fact-l">{t('fact.customer')}</div><div className="fact-v">{order.customer_name}</div></div>
+        <div><div className="fact-l">{t('done.delivery')}</div><div className="fact-v num">{formatDate(order.requested_delivery_date) ?? t('common.notSpecified')}</div></div>
+        <div><div className="fact-l">{t('done.created2')}</div><div className="fact-v num">{formatDateTime(order.created_at)}</div></div>
+        <div><div className="fact-l">{t('done.payable')}</div><div className="num" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>{formatMoney(order.total, order.currency)}</div></div>
       </div>
 
       <div style={{ padding: '20px 24px 0' }}>
-        <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600 }}>Inventory updated</h3>
+        <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600 }}>{t('done.inventory')}</h3>
         <div className="tbl-wrap">
           <table className="tbl bordered cards" style={{ minWidth: 560 }}>
             <thead>
               <tr>
-                <th scope="col">Product</th>
-                <th scope="col">Fulfilled</th>
-                <th scope="col">Shortage recorded</th>
-                <th scope="col">Stock before</th>
-                <th scope="col">Stock after</th>
+                <th scope="col">{t('tbl.product')}</th>
+                <th scope="col">{t('done.fulfilled')}</th>
+                <th scope="col">{t('done.shortageRecorded')}</th>
+                <th scope="col">{t('done.stockBefore')}</th>
+                <th scope="col">{t('done.stockAfter')}</th>
               </tr>
             </thead>
             <tbody>
@@ -60,10 +61,10 @@ export function OrderCompleted({ response, proposal, onViewOrders }: Props) {
                 return (
                   <tr key={i.product_id}>
                     <th scope="row">{i.product_name} <span className="mono" style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>{i.sku}</span></th>
-                    <td data-label="Fulfilled" style={{ fontWeight: 600 }}>{i.fulfilled_quantity}</td>
-                    <td data-label="Shortage recorded" style={i.shortage_quantity > 0 ? { color: 'var(--warn)', fontWeight: 600 } : { color: 'var(--muted)' }}>{i.shortage_quantity > 0 ? i.shortage_quantity : '—'}</td>
-                    <td data-label="Stock before" style={{ color: 'var(--muted)' }}>{b ?? '—'}</td>
-                    <td data-label="Stock after" style={{ fontWeight: 600, color: after === 0 ? 'var(--warn)' : undefined }}>{after ?? '—'}</td>
+                    <td data-label={t('done.fulfilled')} style={{ fontWeight: 600 }}>{i.fulfilled_quantity}</td>
+                    <td data-label={t('done.shortageRecorded')} style={i.shortage_quantity > 0 ? { color: 'var(--warn)', fontWeight: 600 } : { color: 'var(--muted)' }}>{i.shortage_quantity > 0 ? i.shortage_quantity : '—'}</td>
+                    <td data-label={t('done.stockBefore')} style={{ color: 'var(--muted)' }}>{b ?? '—'}</td>
+                    <td data-label={t('done.stockAfter')} style={{ fontWeight: 600, color: after === 0 ? 'var(--warn)' : undefined }}>{after ?? '—'}</td>
                   </tr>
                 )
               })}
@@ -73,8 +74,8 @@ export function OrderCompleted({ response, proposal, onViewOrders }: Props) {
       </div>
 
       <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <p className="small" style={{ maxWidth: 520 }}>Sending the same approval again returns {oid}: the execution ID is unique per order, so no duplicate is created.</p>
-        <button type="button" className="btn" onClick={() => onViewOrders(order.id)}>View in orders</button>
+        <p className="small" style={{ maxWidth: 520 }}>{t('done.idempotent', { id: oid })}</p>
+        <button type="button" className="btn" onClick={() => onViewOrders(order.id)}>{t('done.view')}</button>
       </div>
     </section>
   )

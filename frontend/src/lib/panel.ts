@@ -1,5 +1,6 @@
 import type { AgentResponse } from '../types/api'
 import type { ApiFailure } from '../api/client'
+import { has, t, type Key } from '../i18n'
 
 export type Busy = 'run' | 'clarify' | 'decision' | null
 
@@ -51,12 +52,8 @@ export function isIgnoredWarning(code: string): boolean {
   return code.startsWith('IGNORED_')
 }
 
-export const STATUS_LABEL: Record<string, string> = {
-  RECEIVED: 'Processing',
-  PROCESSING: 'Processing',
-  NEEDS_CLARIFICATION: 'Needs clarification',
-  AWAITING_APPROVAL: 'Awaiting approval',
-  COMPLETED: 'Completed',
-  REJECTED: 'Rejected',
-  FAILED: 'Failed',
+/** Localized status label ("COMPLETED" -> "Completed" / "Completada"); unknown statuses are shown as sent. */
+export function statusLabel(status: string): string {
+  const key = `status.${status.toUpperCase()}`
+  return has(key) ? t(key as Key) : status
 }

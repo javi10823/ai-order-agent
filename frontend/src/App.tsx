@@ -5,7 +5,8 @@ import { OrdersView } from './components/OrdersView'
 import { ProposalPanel } from './components/ProposalPanel'
 import { RequestPanel } from './components/RequestPanel'
 import { TracePanel } from './components/TracePanel'
-import { STATUS_LABEL } from './lib/panel'
+import { useLang, t } from './i18n'
+import { statusLabel } from './lib/panel'
 import { useExecution, writeUrl } from './lib/useExecution'
 
 const initialTab = (): Tab => (new URLSearchParams(window.location.search).get('tab') === 'orders' ? 'orders' : 'workspace')
@@ -14,6 +15,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(initialTab)
   const [fakeLlm, setFakeLlm] = useState(false)
   const [openOrder, setOpenOrder] = useState<number | null>(null)
+  useLang() // re-render the whole tree when the language changes
   const ex = useExecution()
   const { state } = ex
 
@@ -26,7 +28,7 @@ export default function App() {
     writeUrl({ tab: t })
   }
 
-  const announce = state.busy ? 'Processing' : state.response ? `Status: ${STATUS_LABEL[state.response.status] ?? state.response.status}` : ''
+  const announce = state.busy ? t('announce.processing') : state.response ? t('announce.status', { status: statusLabel(state.response.status) }) : ''
 
   return (
     <div className="app">

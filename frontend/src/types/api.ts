@@ -46,6 +46,7 @@ export interface ValidationIssue {
   code: IssueCode
   message: string
   item_ref?: string | null
+  params?: Record<string, string | number>
   candidates: IssueCandidate[]
 }
 
@@ -53,6 +54,7 @@ export interface OrderWarning {
   code: WarningCode | string
   message: string // full sentence (logs / trace)
   item_ref?: string | null
+  params?: Record<string, string | number>
   module?: string | null
   // IGNORED_* only: the three Guardrail columns
   requested?: string | null

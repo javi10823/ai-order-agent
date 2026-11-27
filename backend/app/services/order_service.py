@@ -203,6 +203,12 @@ def describe_changes(proposal: OrderProposal, fresh: FreshState) -> list[OrderWa
                         f"(only {it.available_quantity} in stock)."
                     ),
                     item_ref=it.sku,
+                    params={
+                        "name": it.product_name,
+                        "before": o.fulfillable_quantity,
+                        "after": it.fulfillable_quantity,
+                        "stock": it.available_quantity,
+                    },
                     module="order_service.py",
                 )
             )
@@ -212,6 +218,7 @@ def describe_changes(proposal: OrderProposal, fresh: FreshState) -> list[OrderWa
                     code=WarningCode.PRICE_CHANGED,
                     message=f"Price changed for {it.product_name}: {o.unit_price} -> {it.unit_price}.",
                     item_ref=it.sku,
+                    params={"name": it.product_name, "before": str(o.unit_price), "after": str(it.unit_price)},
                     module="order_service.py",
                 )
             )
@@ -224,6 +231,10 @@ def describe_changes(proposal: OrderProposal, fresh: FreshState) -> list[OrderWa
                     f"Customer discount changed: {cents_to_money(old_bps)}% -> "
                     f"{cents_to_money(fresh.customer.discount_bps)}%."
                 ),
+                params={
+                    "before": str(cents_to_money(old_bps)),
+                    "after": str(cents_to_money(fresh.customer.discount_bps)),
+                },
                 module="order_service.py",
             )
         )

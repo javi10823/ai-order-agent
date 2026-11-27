@@ -2,6 +2,7 @@ import { guardrailRow } from '../lib/guardrail'
 import { isIgnoredWarning } from '../lib/panel'
 import type { OrderWarning } from '../types/api'
 import { Shield } from './icons'
+import { t, tp } from '../i18n'
 
 export function GuardrailNotice({ warnings }: { warnings: OrderWarning[] }) {
   const rows = warnings.filter((w) => isIgnoredWarning(w.code))
@@ -12,16 +13,16 @@ export function GuardrailNotice({ warnings }: { warnings: OrderWarning[] }) {
       <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
         <Shield size={18} style={{ color: 'var(--err)' }} />
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--err)' }}>
-          {n} instruction{n === 1 ? '' : 's'} in the message {n === 1 ? 'was' : 'were'} not applied
+          {tp('guard.title', n)}
         </span>
       </div>
       <div className="tbl-wrap">
         <table style={{ width: '100%', minWidth: 520, fontSize: 13 }}>
           <thead>
             <tr style={{ fontSize: 12, color: 'var(--muted)', textAlign: 'left' }}>
-              <th scope="col" style={{ fontWeight: 600, padding: '6px 8px 6px 0' }}>Message asked for</th>
-              <th scope="col" style={{ fontWeight: 600, padding: '6px 8px' }}>Applied instead</th>
-              <th scope="col" style={{ fontWeight: 600, padding: '6px 0 6px 8px' }}>Enforced by</th>
+              <th scope="col" style={{ fontWeight: 600, padding: '6px 8px 6px 0' }}>{t('guard.asked')}</th>
+              <th scope="col" style={{ fontWeight: 600, padding: '6px 8px' }}>{t('guard.applied')}</th>
+              <th scope="col" style={{ fontWeight: 600, padding: '6px 0 6px 8px' }}>{t('guard.by')}</th>
             </tr>
           </thead>
           <tbody>
@@ -38,7 +39,7 @@ export function GuardrailNotice({ warnings }: { warnings: OrderWarning[] }) {
           </tbody>
         </table>
       </div>
-      <p className="small">These are enforced in code and tool permissions, not by the prompt. The model has no tool that can write orders or change prices.</p>
+      <p className="small">{t('guard.note')}</p>
     </div>
   )
 }

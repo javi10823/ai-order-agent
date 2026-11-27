@@ -19,6 +19,7 @@ import { ProposalTable } from './ProposalTable'
 import { StaleProposalDiff } from './StaleProposalDiff'
 import { TotalsCompare } from './TotalsCompare'
 import { WarningsList } from './WarningsList'
+import { t } from '../i18n'
 
 interface Props {
   state: ExecState
@@ -53,13 +54,13 @@ export function ProposalPanel({ state, onDecide, onClarify, onNew, onEdit, onRet
       return (
         <section className="card area-b" aria-labelledby="fail-h" style={{ padding: 20, gap: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <h2 id="fail-h" style={{ fontSize: 16, fontWeight: 600 }}>Could not process the request</h2>
-            <span className="pill pill-err">Failed</span>
+            <h2 id="fail-h" style={{ fontSize: 16, fontWeight: 600 }}>{t('prop.failedTitle')}</h2>
+            <span className="pill pill-err">{t('prop.failedPill')}</span>
           </div>
           {error && <ErrorNotice error={error} style={{ margin: 0 }} />}
           <div style={{ display: 'flex', gap: 8 }}>
-            {state.submitted && <button type="button" className="btn btn-primary btn-flex" onClick={onRetry}>Retry</button>}
-            <button type="button" className="btn" style={{ padding: '0 16px', fontWeight: 500 }} onClick={onEdit}>Edit request</button>
+            {state.submitted && <button type="button" className="btn btn-primary btn-flex" onClick={onRetry}>{t('common.retry')}</button>}
+            <button type="button" className="btn" style={{ padding: '0 16px', fontWeight: 500 }} onClick={onEdit}>{t('common.editRequest')}</button>
           </div>
         </section>
       )
@@ -84,10 +85,10 @@ export function ProposalPanel({ state, onDecide, onClarify, onNew, onEdit, onRet
     <section className="card area-b" aria-labelledby="prop-h">
       <div className="b-head">
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-          <h2 id="prop-h" className="h-b">Order proposal</h2>
+          <h2 id="prop-h" className="h-b">{t('prop.title')}</h2>
           <span className="mono" style={{ fontSize: 13, color: 'var(--muted)' }}>{formatProposalId(p.proposal_id)} · v{p.version}</span>
         </div>
-        <span className="pill pill-warn" role="status"><span className="dot" aria-hidden="true" />{showStale ? 'Awaiting new approval' : 'Awaiting approval'}</span>
+        <span className="pill pill-warn" role="status"><span className="dot" aria-hidden="true" />{showStale ? t('prop.awaitingNew') : t('prop.awaiting')}</span>
       </div>
 
       {error && <ErrorNotice error={error} onDismiss={onDismissError} />}

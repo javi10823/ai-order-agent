@@ -1,4 +1,5 @@
 import { useColorScheme } from '@mui/material/styles'
+import { t } from '../i18n'
 
 /** Sun/moon toggle. Mode (light | dark | system) is persisted by MUI in localStorage; default = system. */
 export function ThemeToggle() {
@@ -10,7 +11,7 @@ export function ThemeToggle() {
       type="button"
       className="icon-btn"
       onClick={() => setMode(isDark ? 'light' : 'dark')}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={isDark ? t('theme.toLight') : t('theme.toDark')}
     >
       {isDark ? (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

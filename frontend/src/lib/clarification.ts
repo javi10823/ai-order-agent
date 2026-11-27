@@ -1,12 +1,13 @@
 import type { IssueCandidate, PartialResolution } from '../types/api'
 import { formatMoney, formatPercent } from './format'
+import { t, tp } from '../i18n'
 
 /** Chip text for a catalog candidate: name plus "COF-GUA-001 · $22.00 · 50 in stock" (parts that exist). */
 export function candidateParts(c: IssueCandidate): { name: string; detail: string } {
   const detail = [
     c.sku || null,
     c.unit_price != null ? formatMoney(c.unit_price, c.currency ?? 'USD') : null,
-    c.available != null ? `${c.available} in stock` : null,
+    c.available != null ? t('clar.inStock', { n: c.available }) : null,
   ]
     .filter((x): x is string => !!x)
     .join(' · ')
@@ -27,7 +28,7 @@ export function resolvedRows(pr: PartialResolution | null | undefined): Resolved
   if (!pr) return []
   const rows: ResolvedRow[] = []
   if (pr.customer) {
-    rows.push({ key: 'customer', label: 'Customer', value: `${pr.customer.name} · ${formatPercent(pr.customer.discount_percentage)}` })
+    rows.push({ key: 'customer', label: t('clar.customer'), value: `${pr.customer.name} · ${formatPercent(pr.customer.discount_percentage)}` })
   }
   pr.items.forEach((i, k) =>
     rows.push({
@@ -35,7 +36,7 @@ export function resolvedRows(pr: PartialResolution | null | undefined): Resolved
       label: `“${i.reference}”`,
       value: i.product_name,
       mono: i.sku,
-      qty: `${i.quantity} ${i.quantity === 1 ? 'box' : 'boxes'}`,
+      qty: `${i.quantity} ${tp('common.box', i.quantity).replace(/^\d+ /, '')}`,
     }),
   )
   return rows

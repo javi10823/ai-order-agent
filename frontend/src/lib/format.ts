@@ -1,3 +1,5 @@
+import { getLang, intlLocale, t } from '../i18n'
+
 // Display helpers. Money arrives as decimal strings and is only re-formatted (string ops), never computed.
 
 const SYMBOLS: Record<string, string> = { USD: '$', EUR: '€', GBP: '£' }
@@ -11,9 +13,10 @@ export function formatMoney(value: string | null | undefined, currency = 'USD'):
   if (value == null || value === '') return '—'
   const neg = value.startsWith('-')
   const [intRaw, fracRaw = ''] = value.replace(/^[-+]/, '').split('.')
-  const int = (intRaw || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  const es = getLang() === 'es' // 1.666,50 in Spanish, 1,666.50 in English
+  const int = (intRaw || '0').replace(/\B(?=(\d{3})+(?!\d))/g, es ? '.' : ',')
   const frac = (fracRaw + '00').slice(0, 2)
-  return `${neg ? '−' : ''}${currencySymbol(currency)}${int}.${frac}`
+  return `${neg ? '−' : ''}${currencySymbol(currency)}${int}${es ? ',' : '.'}${frac}`
 }
 
 /** Discount line: "-$80.00" shown as "−$80.00" (display only; sign is cosmetic, not arithmetic). */
@@ -26,17 +29,18 @@ export function formatMoneyNegative(value: string, currency = 'USD'): string {
 export function formatPercent(value: string | null | undefined): string {
   if (value == null || value === '') return '—'
   const trimmed = value.includes('.') ? value.replace(/0+$/, '').replace(/\.$/, '') : value
-  return `${trimmed}%`
+  return `${getLang() === 'es' ? trimmed.replace('.', ',') : trimmed}%`
 }
 
 export function formatCount(n: number): string {
-  return n.toLocaleString('en-US')
+  return n.toLocaleString(intlLocale())
 }
 
 export function formatDuration(ms: number): string {
   if (ms < 1) return '<1 ms'
   if (ms < 1000) return `${Math.round(ms)} ms`
-  return `${(ms / 1000).toFixed(2)} s`
+  const s = (ms / 1000).toFixed(2)
+  return `${getLang() === 'es' ? s.replace('.', ',') : s} s`
 }
 
 /** "2026-11-27" -> "Fri, Nov 27, 2026" (parsed as a calendar date, no timezone shift). */
@@ -45,7 +49,7 @@ export function formatDate(iso: string | null | undefined): string | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
   if (!m) return iso
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat(intlLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -59,7 +63,7 @@ export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—'
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d)
+  const date = new Intl.DateTimeFormat(intlLocale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(d)
   const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d)
   return `${date} · ${time}`
 }
@@ -86,8 +90,14 @@ export function titleCase(s: string): string {
   return s.length ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s
 }
 
-/** "box" -> "boxes", "bag" -> "bags". */
+/** Unit shown to the user: "box" -> "caja" in Spanish; unknown units pass through. */
+export function unitName(unit: string): string {
+  return getLang() === 'es' && unit === 'box' ? 'caja' : unit
+}
+
+/** "box" -> "boxes", "bag" -> "bags" (Spanish: "cajas"). */
 export function pluralUnit(unit: string): string {
+  if (getLang() === 'es' && unit === 'box') return 'cajas'
   return /(s|x|ch|sh)$/i.test(unit) ? `${unit}es` : `${unit}s`
 }
 
@@ -95,7 +105,7 @@ export function pluralUnit(unit: string): string {
 export function deliveryDisplay(p: { requested_delivery_date?: string | null; requested_delivery_text?: string | null }): { value: string; sub: string | null } {
   const date = formatDate(p.requested_delivery_date)
   const text = p.requested_delivery_text?.trim() || null
-  if (date) return { value: date, sub: text ? `From “${text}”` : null }
-  if (text) return { value: 'Unclear', sub: `Could not resolve “${text}” to a date` }
-  return { value: 'Not specified', sub: null }
+  if (date) return { value: date, sub: text ? t('delivery.from', { text }) : null }
+  if (text) return { value: t('delivery.unclear'), sub: t('delivery.unresolved', { text }) }
+  return { value: t('common.notSpecified'), sub: null }
 }

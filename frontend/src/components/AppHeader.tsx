@@ -1,5 +1,7 @@
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { BoxLogo } from './icons'
+import { t } from '../i18n'
+import { LangToggle } from './LangToggle'
 
 export type Tab = 'workspace' | 'orders'
 
@@ -17,20 +19,21 @@ export function AppHeader({ tab, onTab, fakeLlm }: Props) {
           <BoxLogo size={18} />
         </div>
         <div>
-          <div style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.01em' }}>AI Order Agent</div>
-          <div style={{ fontSize: 12, color: 'var(--muted)' }}>Intelligent order processing</div>
+          <div style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.01em' }}>{t('app.name')}</div>
+          <div style={{ fontSize: 12, color: 'var(--muted)' }}>{t('app.tagline')}</div>
         </div>
       </div>
-      <nav aria-label="Main" className="tabs">
+      <nav aria-label={t('nav.main')} className="tabs">
         <button type="button" className="tab" aria-current={tab === 'workspace' ? 'page' : undefined} onClick={() => onTab('workspace')}>
-          Workspace
+          {t('nav.workspace')}
         </button>
         <button type="button" className="tab" aria-current={tab === 'orders' ? 'page' : undefined} onClick={() => onTab('orders')}>
-          Orders
+          {t('nav.orders')}
         </button>
       </nav>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span className="chip">{fakeLlm ? 'Test mode · fake LLM' : 'Local demo · SQLite'}</span>
+        <span className="chip">{fakeLlm ? t('chip.fake') : t('chip.demo')}</span>
+        <LangToggle />
         <ThemeToggle />
       </div>
     </header>

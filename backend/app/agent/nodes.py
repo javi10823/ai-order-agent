@@ -415,6 +415,7 @@ def make_nodes(deps: AgentDeps) -> dict[str, Callable[[AgentState], dict[str, An
                 OrderWarning(
                     code=WarningCode.DELIVERY_DATE_UNRESOLVED,
                     message=f"Could not determine a delivery date from '{delivery_text}'. Confirm the date with the customer.",
+                    params={"text": delivery_text},
                     module="dates.py",
                 )
             )
