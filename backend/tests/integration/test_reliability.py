@@ -181,8 +181,15 @@ def test_health_tracing_flag_follows_effective_setting(settings, session_factory
 
     from app.main import create_app
 
-    on = Settings(**{**settings.model_dump(), "langsmith_tracing": True, "langsmith_api_key": "k"}, _env_file=None)
+    # LangSmith belongs to the LangGraph engine; the Agents SDK engine reports its own tracing switch instead
+    on = Settings(**{**settings.model_dump(), "langsmith_tracing": True, "langsmith_api_key": "k", "agent_engine": "langgraph"}, _env_file=None)
     app = create_app(settings=on, session_factory=session_factory, runner=make_runner(ScriptedChatModel()))
+    assert TestClient(app).get("/api/health").json()["tracing"] is True
+    sdk_off = Settings(**{**on.model_dump(), "agent_engine": "openai-agents"}, _env_file=None)
+    app = create_app(settings=sdk_off, session_factory=session_factory, runner=make_runner(ScriptedChatModel()))
+    assert TestClient(app).get("/api/health").json()["tracing"] is False  # LangSmith flag is irrelevant here
+    sdk_on = Settings(**{**sdk_off.model_dump(), "agents_tracing": True, "openai_api_key": "k"}, _env_file=None)
+    app = create_app(settings=sdk_on, session_factory=session_factory, runner=make_runner(ScriptedChatModel()))
     assert TestClient(app).get("/api/health").json()["tracing"] is True
 
 

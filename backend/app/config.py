@@ -23,8 +23,8 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 30.0
     database_path: str = "./data/app.db"
     checkpoint_path: str = "./data/checkpoints.db"
-    # Orchestrator: "langgraph" (StateGraph + SqliteSaver + LangSmith) or "openai-agents" (OpenAI Agents SDK).
-    agent_engine: Literal["langgraph", "openai-agents"] = "langgraph"
+    # Orchestrator: "openai-agents" (OpenAI Agents SDK, the default) or "langgraph" (StateGraph + SqliteSaver + LangSmith).
+    agent_engine: Literal["langgraph", "openai-agents"] = "openai-agents"
     # Agents SDK tracing (traces appear at platform.openai.com/traces). Opt-in, like LangSmith: prompts are sent.
     agents_tracing: bool = False
     langsmith_tracing: bool = False

@@ -154,7 +154,7 @@ There is deliberately no reset endpoint. Seed data (4 customers, 7 products) liv
 
 ### Engines and the inbox (branch `feat/agents-sdk`)
 
-`AGENT_ENGINE=openai-agents` runs the same agent on the OpenAI Agents SDK (no LangGraph, no LangSmith); the default `langgraph` keeps the original. Same API, UI, tests and evals: `uv run python -m evaluations.run_evals --mode fake|live --engine langgraph|openai-agents`.
+The default engine is the OpenAI Agents SDK (`AGENT_ENGINE=openai-agents`: no LangGraph, no LangSmith); `AGENT_ENGINE=langgraph` keeps the original. Same API, UI, tests and evals: `uv run python -m evaluations.run_evals --mode fake|live --engine langgraph|openai-agents`.
 
 On top of that, three features that make the agent worth having (all keep "the model suggests, code computes, a person or a written policy approves"):
 
