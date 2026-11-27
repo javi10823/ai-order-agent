@@ -22,5 +22,7 @@ def health(request: Request) -> dict:
         "checkpoints": cp,
         "llm_configured": s.llm_configured,
         "llm_mode": s.llm_mode,
-        "tracing": s.tracing_enabled,
+        "engine": s.agent_engine,
+        "tracing": s.agents_tracing_enabled if s.agent_engine == "openai-agents" else s.tracing_enabled,
+        "autopilot": s.autopilot_enabled,
     }

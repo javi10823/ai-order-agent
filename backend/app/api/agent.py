@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 
 from app.api.errors import ApiError
 from app.domain import recovery as recovery_domain
@@ -14,7 +14,7 @@ from app.domain.schemas import (
     RecoveryResponse,
     RunRequest,
 )
-from app.pipeline.outcome import InvalidState
+from app.pipeline.outcome import ExecutionNotFound, InvalidState
 from app.services import recovery as recovery_service
 
 router = APIRouter(prefix="/api/agent", tags=["agent"])
@@ -53,6 +53,16 @@ def decision(execution_id: str, body: DecisionRequest, request: Request) -> Agen
         decision=body.decision,
     )
     return _runner(request).resume_decision(execution_id, d)
+
+
+@router.get("/{execution_id}/image")
+def image(execution_id: str, request: Request) -> Response:
+    """The photo an order arrived as (Agents SDK engine only)."""
+    fn = getattr(_runner(request), "image", None)
+    if fn is None:
+        raise ExecutionNotFound(execution_id)
+    data, mime = fn(execution_id)
+    return Response(content=data, media_type=mime, headers={"Cache-Control": "private, max-age=3600"})
 
 
 @router.get("/{execution_id}", response_model=AgentResponse)

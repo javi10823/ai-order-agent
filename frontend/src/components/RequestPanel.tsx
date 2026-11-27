@@ -46,7 +46,7 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
       {status === 'COMPLETED' && (
         <>
           <dt>{t('req.approvedBy')}</dt>
-          <dd>{t('req.approvedByValue')}</dd>
+          <dd>{response.order?.approved_by === 'autopilot' ? t('approvedBy.autopilot') : t('approvedBy.operator')}</dd>
         </>
       )}
     </dl>
@@ -59,6 +59,7 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
           <h2 id="req-h" className="h-a">{t('req.title')}</h2>
           {status === 'NEEDS_CLARIFICATION' && <p className="sub" style={{ marginTop: 4 }}>{t('req.readonly')}</p>}
         </div>
+        {response?.has_image && <img src={`/api/agent/${response.execution_id}/image`} alt={t('order.photo')} style={{ width: '100%', borderRadius: 8, border: '1px solid var(--border)' }} />}
         <blockquote className="quote">{text || <span style={{ color: 'var(--muted)' }}>{t('req.notAvailable')}</span>}</blockquote>
         {text && (
           <div className="num" style={{ display: 'flex', justifyContent: 'flex-end', fontSize: 12, color: 'var(--muted)' }}>

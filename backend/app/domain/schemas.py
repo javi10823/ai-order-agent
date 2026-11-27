@@ -325,6 +325,7 @@ class AgentResponse(BaseModel):
     status: ExecutionStatus
     message: str
     language: Literal["en", "es"] | None = None  # of the customer's message (from extraction)
+    has_image: bool = False  # the order arrived as a photo (GET /api/agent/{id}/image)
     original_message: str | None = None
     clarification_question: str | None = None
     validation_issues: list[ValidationIssue] = Field(default_factory=list)

@@ -176,6 +176,7 @@ export interface OrderOut {
   status: string
   requested_delivery_date?: string | null
   notes?: string | null
+  approved_by?: 'operator' | 'autopilot' | string
   created_at: string
   items: OrderItemOut[]
 }
@@ -196,6 +197,8 @@ export interface AgentResponse {
   execution_id: string
   status: ExecutionStatus
   message: string
+  language?: 'en' | 'es' | null
+  has_image?: boolean // the order arrived as a photo: GET /api/agent/{id}/image
   original_message?: string | null
   clarification_question?: string | null
   validation_issues: ValidationIssue[]
@@ -215,10 +218,108 @@ export interface HealthResponse {
   llm_configured: boolean
   tracing: boolean
   llm_mode?: string // "openai" | "fake"
+  engine?: string // "langgraph" | "openai-agents"
+  autopilot?: boolean
 }
 
 export type DecisionKind = 'APPROVE' | 'REJECT'
 
 export interface ErrorResponse {
   error: { code: string; message: string; details?: Record<string, unknown> | null; correlation_id?: string | null }
+}
+
+// ---- Shortage recovery (advisory) ------------------------------------------------------
+export interface RestockOption {
+  eta: string
+  quantity: number
+  reference?: string | null
+  covers_shortage: boolean
+  ship_now_quantity: number
+  ship_later_quantity: number
+}
+export interface SubstituteOption {
+  product_id: number
+  sku: string
+  name: string
+  unit_price: string
+  currency: string
+  available: number
+  price_delta_percent: string
+  shared_aliases: string[]
+  quantity: number
+  estimated_total: string
+}
+export interface RecoveryLine {
+  product_id: number
+  sku: string
+  product_name: string
+  requested: number
+  fulfillable: number
+  shortage: number
+  restock?: RestockOption | null
+  substitutes: SubstituteOption[]
+}
+export interface RecoveryPlan {
+  execution_id: string
+  proposal_id: string
+  proposal_version: number
+  currency: string
+  lines: RecoveryLine[]
+  at_risk_value: string
+}
+export interface ReplyDraft {
+  subject: string
+  body: string
+  language: 'en' | 'es'
+  source: 'model' | 'template'
+}
+export interface RecoveryResponse {
+  plan: RecoveryPlan
+  draft: ReplyDraft
+}
+
+// ---- Inbox autopilot -------------------------------------------------------------------
+export type InboxState =
+  | 'QUEUED'
+  | 'PROCESSING'
+  | 'AUTO_APPROVED'
+  | 'NEEDS_REVIEW'
+  | 'NEEDS_CLARIFICATION'
+  | 'FAILED'
+  | 'COMPLETED'
+  | 'REJECTED'
+  | 'ERROR'
+export interface InboxItem {
+  id: number
+  source: string
+  sender: string
+  preview: string
+  received_at: string
+  state: InboxState
+  reasons: string[]
+  risk: number
+  execution_id?: string | null
+  customer_name?: string | null
+  total?: string | null
+  currency?: string | null
+  order_id?: number | null
+  processing_ms?: number | null
+  attachment?: string | null
+}
+export interface InboxStats {
+  total: number
+  processing: number
+  auto_approved: number
+  needs_review: number
+  needs_clarification: number
+  failed: number
+  approved_by_person: number
+  auto_rate_percent: number
+  minutes_saved: number
+  assumed_minutes_per_order: number
+  autopilot_enabled: boolean
+}
+export interface InboxView {
+  items: InboxItem[]
+  stats: InboxStats
 }

@@ -107,10 +107,14 @@ class InboxService:
         try:
             self._set(mid, status="PROCESSING")
             with self.sf() as s:
-                body = s.get(InboxMessage, mid).body  # type: ignore[union-attr]
+                row = s.get(InboxMessage, mid)
+                body, attachment = row.body, row.attachment  # type: ignore[union-attr]
             kwargs = {"image_data_url": image_data_url} if image_data_url else {}
             resp: AgentResponse = self.runner.run(body or "(order received as an image)", **kwargs)
-            verdict = autopilot.evaluate(resp, enabled=self.settings.autopilot_enabled, max_total_cents=self.settings.autopilot_max_total_cents)
+            verdict = autopilot.evaluate(
+                resp, enabled=self.settings.autopilot_enabled, max_total_cents=self.settings.autopilot_max_total_cents,
+                attachment=attachment, allow_attachments=self.settings.autopilot_allow_attachments,
+            )
             auto = False
             if verdict.approve and resp.proposal is not None:
                 decision = ApprovalDecision(

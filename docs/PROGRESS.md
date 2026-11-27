@@ -106,3 +106,9 @@ Built-in browser, real model (gpt-4.1-mini), light and dark. Desktop 1440x900, t
 - Not translated on purpose: product names (catalog data), the clarification question (drafted by the model in the customer's language), tool-call signatures in the trace.
 - ✅ Run: frontend typecheck, build and 30 unit tests; backend suite; full Spanish flow in Chromium (empty, partial-stock proposal, rejection, unknown customer, guardrail, approval, orders, EN toggle and persistence), 0 console errors. Not run: Safari/iOS, a screen reader.
 - Plan for an Agents SDK engine: `docs/PLAN_AGENTS_SDK.md` (proposal only).
+
+## Agents SDK engine + WOW features (2026-11-27, branch feat/agents-sdk)
+- ✅ Run: backend suite on both engines (fake), fake evals 18/18 on both, live evals 18/18 on the SDK engine, frontend typecheck/build/33 tests.
+- ✅ Live (gpt-4.1-mini, SDK engine, autopilot on): demo batch of 8 messages -> 4 auto-approved, 3 for review (anomaly/limit/partial stock; injection; usual item missing), 1 clarification; "lo de siempre" rebuilt from the last order; shortage recovery with a model-written draft whose amounts passed the check (3/3 after fixing the amount parser); a handwritten-style photo read by the vision model; a Spanish voice note transcribed.
+- ✅ UI (Chromium): Inbox tab, recovery panel, anomaly and "usual" examples, approved-by in orders, 0 console errors; mobile layout of the inbox.
+- ⏳ Not run: Docker build of this branch, Safari/iOS, a real WhatsApp/email webhook (the inbox takes JSON/multipart today), LangSmith with this branch.

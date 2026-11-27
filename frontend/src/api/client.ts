@@ -1,4 +1,4 @@
-import type { AgentResponse, DecisionKind, ErrorResponse, HealthResponse, OrderOut } from '../types/api'
+import type { AgentResponse, DecisionKind, ErrorResponse, HealthResponse, InboxView, OrderOut, RecoveryResponse } from '../types/api'
 import { t } from '../i18n'
 
 const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
@@ -79,4 +79,23 @@ export const api = {
     return Array.isArray(r) ? r : (r.orders ?? [])
   },
   order: (id: number | string) => request<OrderOut>(`/api/orders/${encodeURIComponent(String(id))}`),
+  recovery: (id: string) => request<RecoveryResponse>(`/api/agent/${encodeURIComponent(id)}/recovery`, { method: 'POST' }),
+  inbox: () => request<InboxView>('/api/inbox'),
+  inboxDemo: () => request<{ queued: number }>('/api/inbox/demo', { method: 'POST' }),
+  inboxClear: () => request<{ deleted: number }>('/api/inbox/clear', { method: 'POST' }),
+  inboxUpload: async (file: File, sender: string): Promise<{ id: number }> => {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('sender', sender)
+    fd.append('source', 'whatsapp')
+    let res: Response
+    try {
+      res = await fetch(`${BASE}/api/inbox/messages/upload`, { method: 'POST', body: fd })
+    } catch {
+      throw new ApiFailure(0, 'NETWORK_ERROR', t('err.NETWORK_ERROR'), null, null)
+    }
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; correlation_id?: string } } | null
+    if (!res.ok) throw new ApiFailure(res.status, body?.error?.code ?? 'HTTP_ERROR', body?.error?.message ?? `Request failed (${res.status})`, null, body?.error?.correlation_id ?? null)
+    return body as unknown as { id: number }
+  },
 }

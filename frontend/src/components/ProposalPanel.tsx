@@ -13,6 +13,7 @@ import { GuardrailNotice } from './GuardrailNotice'
 import { OrderCompleted } from './OrderCompleted'
 import { OutcomeCard } from './OutcomeCard'
 import { PolicyHits } from './PolicyHits'
+import { RecoveryPanel } from './RecoveryPanel'
 import { ProcessingSkeleton } from './ProcessingSkeleton'
 import { ProposalSummary } from './ProposalSummary'
 import { ProposalTable } from './ProposalTable'
@@ -100,6 +101,7 @@ export function ProposalPanel({ state, onDecide, onClarify, onNew, onEdit, onRet
           <GuardrailNotice warnings={p.warnings} />
           <ProposalSummary proposal={p} />
           <WarningsList proposal={p} />
+          {p.is_partial && <RecoveryPanel executionId={response!.execution_id} />}
           <PolicyHits hits={response!.policy_hits} />
           <ProposalTable proposal={p} />
           <TotalsCompare proposal={p} />

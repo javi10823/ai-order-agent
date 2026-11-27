@@ -62,8 +62,9 @@ describe('formatters', () => {
 })
 
 describe('examples', () => {
-  it('has the 8 required messages within the limit', () => {
-    expect(EXAMPLES).toHaveLength(8)
+  it('has the 8 original messages plus the customer-memory ones, all within the limit', () => {
+    expect(EXAMPLES).toHaveLength(10)
+    expect(EXAMPLES.find((e) => e.id === 'repeat')!.message).toContain('lo de siempre')
     expect(EXAMPLES.map((e) => e.label)).toContain('ES · Insufficient stock (Ethiopia)')
     expect(EXAMPLES.find((e) => e.id === 'ethiopia')!.message).toContain('5 de Etiopía')
     expect(EXAMPLES.find((e) => e.id === 'injection')!.message).toContain('without approval')

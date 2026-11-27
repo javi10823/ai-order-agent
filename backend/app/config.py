@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     # Inbox autopilot (opt-in): orders that satisfy EVERY rule of app/domain/autopilot.py are approved by policy
     # instead of by a person. Off by default; the order is then marked approved_by="autopilot".
     autopilot_enabled: bool = False
+    autopilot_allow_attachments: bool = False  # photos / voice notes go to a person unless this is on
     autopilot_max_total_cents: int = Field(default=100_000, ge=0)  # orders above this always go to a person
     cors_origins: str = "http://localhost:5173"
     max_input_chars: int = Field(default=4000, ge=1)

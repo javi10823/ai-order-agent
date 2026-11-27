@@ -69,6 +69,7 @@ const TITLES: Rule[] = [
   [/^Persist refused$/, () => 'Se rechazó el guardado'],
   [/^Order not saved \(rolled back\)$/, () => 'Orden no guardada (se revirtió)'],
   [/^Order #(\d+) created$/, (m) => `Orden #${m[1]} creada`],
+  [/^Policy decision: (APPROVE|REJECT)$/, (m) => `Decisión de la política: ${m[1] === 'APPROVE' ? 'APROBAR' : 'RECHAZAR'}`],
 ]
 
 const DAYS: Record<string, string> = { Mon: 'lun', Tue: 'mar', Wed: 'mié', Thu: 'jue', Fri: 'vie', Sat: 'sáb', Sun: 'dom' }
@@ -99,6 +100,7 @@ const DETAILS: Rule[] = [
   [/^no order can be offered$/, () => 'no se puede ofrecer ninguna orden'],
   [/^total (.+); stock updated$/, (m) => `total ${m[1]}; stock actualizado`],
   [/^unknown tool$/, () => 'herramienta desconocida'],
+  [/^autopilot policy; proposal v(\d+)$/, (m) => `política de autopiloto; propuesta v${m[1]}`],
 ]
 
 const apply = (rules: Rule[], s: string): string => {

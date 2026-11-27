@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api/client'
 import { AppHeader, type Tab } from './components/AppHeader'
+import { InboxView } from './components/InboxView'
 import { OrdersView } from './components/OrdersView'
 import { ProposalPanel } from './components/ProposalPanel'
 import { RequestPanel } from './components/RequestPanel'
@@ -9,7 +10,10 @@ import { useLang, t } from './i18n'
 import { statusLabel } from './lib/panel'
 import { useExecution, writeUrl } from './lib/useExecution'
 
-const initialTab = (): Tab => (new URLSearchParams(window.location.search).get('tab') === 'orders' ? 'orders' : 'workspace')
+const initialTab = (): Tab => {
+  const t = new URLSearchParams(window.location.search).get('tab')
+  return t === 'orders' || t === 'inbox' ? t : 'workspace'
+}
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(initialTab)
@@ -34,7 +38,15 @@ export default function App() {
     <div className="app">
       <AppHeader tab={tab} onTab={go} fakeLlm={fakeLlm} />
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
-      {tab === 'orders' ? (
+      {tab === 'inbox' ? (
+        <InboxView
+          onOpen={(id) => {
+            go('workspace')
+            writeUrl({ exe: id })
+            void ex.restore(id)
+          }}
+        />
+      ) : tab === 'orders' ? (
         <OrdersView initialId={openOrder} />
       ) : (
         <main className="main">

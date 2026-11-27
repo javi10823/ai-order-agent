@@ -22,6 +22,7 @@ BLOCKING: dict[str, int] = {
     "DELIVERY_AT_RISK": 2,  # a delivery policy says the requested date is already late
     "DELIVERY_UNCLEAR": 1,  # the requested date could not be resolved
     "USUAL_ITEM_MISSING": 1,  # the customer almost always orders something that is not here
+    "READ_FROM_ATTACHMENT": 1,  # a photo / voice note was read by a model: a misread digit is plausible
 }
 STATUS_RISK = {"NEEDS_CLARIFICATION": 2, "FAILED": 3}
 
@@ -33,7 +34,9 @@ class Verdict:
     risk: int = 0
 
 
-def evaluate(resp: AgentResponse, *, enabled: bool, max_total_cents: int) -> Verdict:
+def evaluate(
+    resp: AgentResponse, *, enabled: bool, max_total_cents: int, attachment: str | None = None, allow_attachments: bool = False
+) -> Verdict:
     """Decide for one response. `reasons` lists every blocking rule that fired (empty when approved)."""
     status = resp.status.value if isinstance(resp.status, ExecutionStatus) else str(resp.status)
     if status in STATUS_RISK:
@@ -57,5 +60,7 @@ def evaluate(resp: AgentResponse, *, enabled: bool, max_total_cents: int) -> Ver
         reasons.append("DELIVERY_UNCLEAR")
     if "USUAL_ITEM_MISSING" in codes:
         reasons.append("USUAL_ITEM_MISSING")
+    if attachment and not allow_attachments:
+        reasons.append("READ_FROM_ATTACHMENT")
     risk = sum(BLOCKING[r] for r in reasons)
     return Verdict(approve=enabled and not reasons, reasons=reasons, risk=risk)

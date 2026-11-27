@@ -93,6 +93,7 @@ export function OrdersView({ initialId }: { initialId: number | null }) {
             <dt style={{ color: 'var(--muted)' }}>{t('fact.customer')}</dt><dd style={{ textAlign: 'right', fontWeight: 600 }}>{sel.customer_name}</dd>
             <dt style={{ color: 'var(--muted)' }}>{t('orders.created')}</dt><dd style={{ textAlign: 'right' }}>{formatDateTime(sel.created_at)}</dd>
             <dt style={{ color: 'var(--muted)' }}>{t('done.delivery')}</dt><dd style={{ textAlign: 'right' }}>{formatDate(sel.requested_delivery_date) ?? t('common.notSpecified')}</dd>
+            <dt style={{ color: 'var(--muted)' }}>{t('req.approvedBy')}</dt><dd style={{ textAlign: 'right' }}>{sel.approved_by === 'autopilot' ? t('approvedBy.autopilot') : t('approvedBy.operator')}</dd>
             <dt style={{ color: 'var(--muted)' }}>{t('req.execution')}</dt><dd className="mono" style={{ textAlign: 'right', fontSize: 12, overflowWrap: 'anywhere' }}>{sel.execution_id}</dd>
           </dl>
           <div className="tbl-wrap">

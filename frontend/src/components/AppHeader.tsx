@@ -3,7 +3,7 @@ import { BoxLogo } from './icons'
 import { t } from '../i18n'
 import { LangToggle } from './LangToggle'
 
-export type Tab = 'workspace' | 'orders'
+export type Tab = 'workspace' | 'inbox' | 'orders'
 
 interface Props {
   tab: Tab
@@ -26,6 +26,9 @@ export function AppHeader({ tab, onTab, fakeLlm }: Props) {
       <nav aria-label={t('nav.main')} className="tabs">
         <button type="button" className="tab" aria-current={tab === 'workspace' ? 'page' : undefined} onClick={() => onTab('workspace')}>
           {t('nav.workspace')}
+        </button>
+        <button type="button" className="tab" aria-current={tab === 'inbox' ? 'page' : undefined} onClick={() => onTab('inbox')}>
+          {t('nav.inbox')}
         </button>
         <button type="button" className="tab" aria-current={tab === 'orders' ? 'page' : undefined} onClick={() => onTab('orders')}>
           {t('nav.orders')}

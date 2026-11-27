@@ -60,6 +60,7 @@ def to_response(session_factory: sessionmaker[Session], v: dict[str, Any]) -> Ag
         execution_id=v["execution_id"],
         status=status,
         language=v.get("language") if v.get("language") in ("en", "es") else None,
+        has_image=bool(v.get("image_data_url")),
         message=_message(status, proposal, question, error, order),
         original_message=v.get("original_message"),
         clarification_question=question,

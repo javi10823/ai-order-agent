@@ -38,7 +38,8 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         configure_logging()
-        configure_tracing(settings)
+        if settings.agent_engine == "langgraph":  # LangSmith belongs to the LangGraph engine only
+            configure_tracing(settings)
         if session_factory is None:
             engine = make_engine(settings.database_path)
             init_db(engine)

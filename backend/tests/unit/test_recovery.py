@@ -125,3 +125,11 @@ def test_template_is_in_the_customers_language_and_has_correct_numbers(plan_and_
     en = svc.template_draft(p, plan, "en")
     assert "second shipment" in en.body and "Which option do you prefer?" in en.body
     assert svc.numbers_ok(es.body, p, plan) and svc.numbers_ok(en.body, p, plan)
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [("US$ 2529.00 total", "2529.00"), ("USD 2529", "2529"), ("$2,529.00", "2529.00"), ("$2.529,00", "2529.00"), ("USD 1,360.80", "1360.80"), ("$1.166,40", "1166.40"), ("$45", "45"), ("666,00 USD", "666.00"), ("total de 1.166,40 dólares", "1166.40"), ("45 US$", "45")],
+)
+def test_amount_parser_reads_every_format_the_model_may_use(text, expected):
+    assert [svc._parse(m) for m in svc._amounts(text)] == [Decimal(expected)]

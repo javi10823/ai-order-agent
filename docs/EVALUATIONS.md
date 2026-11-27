@@ -82,3 +82,12 @@ The evaluator itself was checked with a mutant: changing Urban Café's seeded di
 ## Beyond this dataset
 
 The dataset is deliberately small and written by the author, so it measures regressions and the named risks, not the real distribution of customer messages. A pilot should build the evaluation set from anonymized real messages with human-labelled expected orders (see `docs/DEMO.md`, pilot metrics), and track live pass rate per failure category over time.
+
+## Engine comparison (2026-11-27, gpt-4.1-mini, same 18 cases, same code except the orchestrator)
+
+| Engine | Fake | Live | p50 latency | p95 latency | Tokens in / out |
+|---|---|---|---|---|---|
+| `langgraph` (StateGraph + SqliteSaver) | 18/18 | 18/18 | 4.7 s | 9.0 s | 49,196 / 3,593 |
+| `openai-agents` (Agents SDK) | 18/18 | 18/18 | 6.3 s | 11.5 s | 51,218 / 4,217 |
+
+One run each; a single model and 18 cases are a regression check, not a benchmark. The SDK engine was slower in this run (a fresh HTTP client and event loop per call, and the Responses API, not a measured cause) and used about 4% more input tokens. Reproduce: `uv run python -m evaluations.run_evals --mode live --engine <engine>`.

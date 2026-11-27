@@ -7,7 +7,8 @@ def test_health_without_llm_key(make_client):
     r = make_client(ScriptedChatModel()).get("/api/health")
     assert r.status_code == 200
     assert r.json() == {
-        "status": "ok", "db": "ok", "checkpoints": "ok", "llm_configured": False, "llm_mode": "openai", "tracing": False,
+        "status": "ok", "db": "ok", "checkpoints": "ok", "llm_configured": False, "llm_mode": "openai", "engine": "langgraph", "tracing": False,
+        "autopilot": False,
     }
 
 

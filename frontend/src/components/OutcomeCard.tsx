@@ -2,6 +2,7 @@ import type { AgentResponse, OrderProposal } from '../types/api'
 import { formatProposalId } from '../lib/format'
 import { t } from '../i18n'
 import { errorMessage } from '../i18n/backend'
+import { RecoveryPanel } from './RecoveryPanel'
 
 interface Props {
   kind: 'rejected' | 'failed'
@@ -56,6 +57,7 @@ export function OutcomeCard({ kind, response, proposal, onNew, onEdit, onRetry }
         <dt style={{ color: 'var(--muted)' }}>{t('req.execution')}</dt><dd className="mono" style={{ textAlign: 'right', overflowWrap: 'anywhere' }}>{response.execution_id}</dd>
         <dt style={{ color: 'var(--muted)' }}>{t('prop.sideEffects')}</dt><dd style={{ textAlign: 'right' }}>{t('prop.sideEffectsNone')}</dd>
       </dl>
+      {code === 'NOTHING_FULFILLABLE' && proposal && <div style={{ margin: '0 -24px' }}><RecoveryPanel executionId={response.execution_id} /></div>}
       <div style={{ display: 'flex', gap: 8 }}>
         {!NO_RETRY.has(code) && <button type="button" className="btn btn-primary btn-flex" onClick={onRetry}>{t('common.retry')}</button>}
         <button type="button" className={NO_RETRY.has(code) ? 'btn btn-primary btn-flex' : 'btn'} style={{ padding: '0 16px', fontWeight: 500 }} onClick={onEdit}>{t('common.editRequest')}</button>

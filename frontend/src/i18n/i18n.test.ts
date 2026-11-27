@@ -80,3 +80,29 @@ describe('backend text', () => {
     expect(traceTitle('Input accepted')).toBe('Input accepted')
   })
 })
+
+describe('new warnings and inbox text', () => {
+  it('history warnings render with their params in both languages', () => {
+    const w = (o: Partial<OrderWarning>): OrderWarning => ({ code: 'QUANTITY_ANOMALY', message: 'English fallback', ...o })
+    const p = { name: 'Brazil Coffee', requested: 200, usual: 20, orders: 6 }
+    setLang('es')
+    expect(warningText(w({ params: p }))).toBe('Brazil Coffee: pidió 200, lo habitual es 20 (mediana de los últimos 6 pedidos). Posible error de tipeo.')
+    setLang('en')
+    expect(warningText(w({ params: p }))).toContain('usually 20')
+    expect(warningText(w({ code: 'REORDER_FROM_HISTORY', params: { order_id: 6, date: '2026-11-20' } }))).toContain('#6')
+  })
+  it('every autopilot reason and inbox state has a label', () => {
+    const reasons = ['GUARDRAIL_TRIGGERED', 'QUANTITY_ANOMALY', 'OVER_LIMIT', 'PARTIAL_STOCK', 'DELIVERY_AT_RISK', 'DELIVERY_UNCLEAR', 'USUAL_ITEM_MISSING', 'READ_FROM_ATTACHMENT', 'NEEDS_CLARIFICATION', 'FAILED', 'ERROR']
+    const states = ['QUEUED', 'PROCESSING', 'AUTO_APPROVED', 'NEEDS_REVIEW', 'NEEDS_CLARIFICATION', 'FAILED', 'COMPLETED', 'REJECTED', 'ERROR']
+    for (const lang of ['es', 'en'] as const) {
+      setLang(lang)
+      for (const r of reasons) expect(t(`inbox.reason.${r}` as never)).not.toBe(`inbox.reason.${r}`)
+      for (const s of states) expect(t(`inbox.state.${s}` as never)).not.toBe(`inbox.state.${s}`)
+    }
+  })
+  it('policy decision events are translated', () => {
+    setLang('es')
+    expect(traceTitle('Policy decision: APPROVE')).toBe('Decisión de la política: APROBAR')
+    expect(traceDetail('autopilot policy; proposal v1')).toBe('política de autopiloto; propuesta v1')
+  })
+})

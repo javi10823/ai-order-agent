@@ -1,6 +1,6 @@
 # Plan: OpenAI Agents SDK engine (no LangGraph, no LangSmith)
 
-Status: **proposal, nothing built yet** (written 2026-11-27). Sources checked: the Agents SDK docs on
+Status: **implemented on branch `feat/agents-sdk`** (2026-11-27). See `docs/DECISIONS.md` S-1..S-10 for what was built and what changed from this plan. The text below is the original proposal. Sources checked: the Agents SDK docs on
 [human in the loop](https://openai.github.io/openai-agents-python/human_in_the_loop) (tool `needs_approval`, resumable `RunState`).
 Sessions and tracing details still need to be confirmed against the docs during Phase 0.
 

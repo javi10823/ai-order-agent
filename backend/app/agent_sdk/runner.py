@@ -256,6 +256,17 @@ class SdkAgentRunner:
 
             return self._finish(execution_id, state, go)
 
+    def image(self, execution_id: str) -> tuple[bytes, str]:
+        """(bytes, mime) of the photo this order arrived as. Raises ExecutionNotFound when there is none."""
+        import base64  # noqa: PLC0415
+
+        state = self.store.load(execution_id)
+        url = (state or {}).get("image_data_url")
+        if not url or not url.startswith("data:") or ";base64," not in url:
+            raise ExecutionNotFound(execution_id)
+        head, b64 = url.split(";base64,", 1)
+        return base64.b64decode(b64), head[5:]
+
     def get(self, execution_id: str) -> AgentResponse:
         state = self.store.load(execution_id)
         if state is None:

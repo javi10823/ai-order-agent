@@ -16,15 +16,24 @@ from decimal import Decimal
 from typing import Any
 
 from app.config import Settings
+from pydantic import BaseModel
+
 from app.domain.schemas import OrderProposal, RecoveryPlan, ReplyDraft
 
 log = logging.getLogger("app.recovery")
 
+class DraftText(BaseModel):
+    """What the model writes: only text. Language/source are set by code, never by the model."""
+
+    subject: str
+    body: str
+
+
 SYSTEM = """You draft a short, friendly reply from a coffee distributor to a customer whose order has a stock shortage.
 Rules:
-- Write in the language given in `language` (es = Spanish with "vos"-neutral tone is fine, en = English).
+- Write in the language given in `language`. es: warm Rioplatense Spanish using "vos" (no "Estimado", no "Le informamos"); en: friendly and plain. First-name basis, short sentences.
 - Use ONLY the facts and numbers in the JSON. Never invent, round, convert or change a price, quantity, date or total.
-- Say what ships now and what the payable total is for that part.
+- Say what ships now and what the payable total is for that part. Write every amount with a $ sign and copy it exactly as it appears in the JSON.
 - For each short product offer the options that exist in the JSON (a substitute product, and/or waiting for the restock date with a split shipment) and ask which they prefer.
 - Do not promise anything not in the JSON. No discounts beyond the ones shown. Keep it under 160 words.
 Return subject and body."""
@@ -47,7 +56,13 @@ def allowed_amounts(proposal: OrderProposal, plan: RecoveryPlan) -> set[Decimal]
     return vals
 
 
-_AMOUNT = re.compile(r"(?:US\$|\$|USD)\s?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)")
+_NUM = r"\d+(?:[.,]\d{3})*(?:[.,]\d{1,2})?"
+# an amount is a number next to a currency marker, before ("$45", "USD 45") or after ("45 USD", "45 dólares")
+_AMOUNT = re.compile(rf"(?:US\$|\$|USD)\s?({_NUM})|({_NUM})\s?(?:USD\b|US\$|\$|d[oó]lares\b)", re.I)
+
+
+def _amounts(text: str) -> list[str]:
+    return [a or b for a, b in _AMOUNT.findall(text)]
 
 
 def _parse(s: str) -> Decimal | None:
@@ -61,14 +76,20 @@ def _parse(s: str) -> Decimal | None:
         return None
 
 
-def numbers_ok(body: str, proposal: OrderProposal, plan: RecoveryPlan) -> bool:
+def numbers_issues(body: str, proposal: OrderProposal, plan: RecoveryPlan) -> list[str]:
+    """Why a draft fails the numbers check (empty = it passes). Amounts only, never the text itself."""
     allowed = allowed_amounts(proposal, plan)
-    found = [_parse(m) for m in _AMOUNT.findall(body)]
+    found = [_parse(m) for m in _amounts(body)]
     if not found or any(v is None for v in found):
-        return False  # the payable total must be stated
-    if not all(v.quantize(Decimal("0.01")) in allowed for v in found if v is not None):
-        return False
-    return proposal.final_payable_amount.quantize(Decimal("0.01")) in {v.quantize(Decimal("0.01")) for v in found if v is not None}
+        return ["no amounts found"]  # the payable total must be stated
+    issues = [f"amount not in the plan: {v}" for v in found if v is not None and v.quantize(Decimal("0.01")) not in allowed]
+    if proposal.final_payable_amount.quantize(Decimal("0.01")) not in {v.quantize(Decimal("0.01")) for v in found if v is not None}:
+        issues.append("payable total missing")
+    return issues
+
+
+def numbers_ok(body: str, proposal: OrderProposal, plan: RecoveryPlan) -> bool:
+    return not numbers_issues(body, proposal, plan)
 
 
 # ------------------------------------------------------------------------------------------ template (fallback)
@@ -142,12 +163,12 @@ async def _draft_with_model(model: Any, facts: dict[str, Any]) -> ReplyDraft:
 
     agent = Agent(
         name="shortage_replier", instructions=SYSTEM, model=model, model_settings=ModelSettings(temperature=0.2),
-        output_type=AgentOutputSchema(ReplyDraft, strict_json_schema=False),
+        output_type=AgentOutputSchema(DraftText, strict_json_schema=False),
     )
     res = await Runner.run(agent, json.dumps(facts, ensure_ascii=False), max_turns=1, run_config=RunConfig(workflow_name="shortage-reply", tracing_disabled=True))
     out = res.final_output
-    d = out if isinstance(out, ReplyDraft) else ReplyDraft.model_validate(out)
-    return d.model_copy(update={"source": "model", "language": facts["language"]})
+    d = out if isinstance(out, DraftText) else DraftText.model_validate(out)
+    return ReplyDraft(subject=d.subject.strip(), body=d.body.strip(), language=facts["language"], source="model")
 
 
 def make_draft(
@@ -182,7 +203,8 @@ def make_draft(
     except Exception:  # noqa: BLE001 - a failed draft must never block the page: fall back to the template
         log.warning("reply draft failed; using template", exc_info=True)
         return template_draft(proposal, plan, lang)
-    if not numbers_ok(draft.body, proposal, plan):
-        log.warning("reply draft failed the numbers check; using template", extra={"execution_id": proposal.execution_id})
+    issues = numbers_issues(draft.body, proposal, plan)
+    if issues:
+        log.warning("reply draft failed the numbers check; using template: %s", "; ".join(issues), extra={"execution_id": proposal.execution_id})
         return template_draft(proposal, plan, lang)
     return draft

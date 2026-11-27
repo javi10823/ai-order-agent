@@ -79,3 +79,11 @@ def test_clarification_and_failures_are_never_approved(status):
 def test_only_a_proposal_awaiting_approval_can_be_approved():
     for status in (ExecutionStatus.COMPLETED, ExecutionStatus.REJECTED):
         assert not ev(_resp(status=status)).approve
+
+
+def test_orders_read_from_a_photo_or_voice_note_go_to_a_person_unless_allowed():
+    r = _resp()
+    v = autopilot.evaluate(r, enabled=True, max_total_cents=100_000, attachment="image")
+    assert not v.approve and v.reasons == ["READ_FROM_ATTACHMENT"]
+    assert autopilot.evaluate(r, enabled=True, max_total_cents=100_000, attachment="image", allow_attachments=True).approve
+    assert autopilot.evaluate(r, enabled=True, max_total_cents=100_000, attachment=None).approve

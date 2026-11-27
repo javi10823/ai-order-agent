@@ -152,6 +152,16 @@ A database created before M4 has no policies: `scripts.seed` (no flags) adds the
 
 There is deliberately no reset endpoint. Seed data (4 customers, 7 products) lives in `backend/scripts/seed.py`; Ethiopia has 3 boxes and Peru 0 so shortages are easy to demo.
 
+### Engines and the inbox (branch `feat/agents-sdk`)
+
+`AGENT_ENGINE=openai-agents` runs the same agent on the OpenAI Agents SDK (no LangGraph, no LangSmith); the default `langgraph` keeps the original. Same API, UI, tests and evals: `uv run python -m evaluations.run_evals --mode fake|live --engine langgraph|openai-agents`.
+
+On top of that, three features that make the agent worth having (all keep "the model suggests, code computes, a person or a written policy approves"):
+
+1. **Inbox autopilot** (`/api/inbox`, "Bandeja" tab): messages (text, a photo of an order, a voice note) are processed in the background; with `AUTOPILOT_ENABLED=true` an order that satisfies every rule of `app/domain/autopilot.py` is approved by policy and marked `approved_by=autopilot`; the rest is a risk-sorted queue with the reasons.
+2. **Shortage recovery** (`POST /api/agent/{id}/recovery`): substitutes, a split-shipment ETA from incoming stock and a reply draft whose every amount is verified against the plan.
+3. **Customer memory**: "lo de siempre" rebuilds the last order; unusual quantities and missing usual items are flagged from the customer's history.
+
 ## 5. Tests and evaluations
 
 ```bash
