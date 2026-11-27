@@ -104,6 +104,7 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
           </select>
         </div>
       )}
+      {response?.has_image && <img src={`/api/agent/${response.execution_id}/image`} alt={t('order.photo')} style={{ width: '100%', borderRadius: 8, border: '1px solid var(--border)' }} />}
       <div className="field">
         <label htmlFor="msg" className="label">{t('req.message')}</label>
         <textarea

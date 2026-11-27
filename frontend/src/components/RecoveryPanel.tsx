@@ -99,10 +99,13 @@ export function RecoveryPanel({ executionId }: { executionId: string }) {
             type="button"
             className="btn"
             onClick={() => {
-              void navigator.clipboard?.writeText(text).then(() => {
-                setCopied(true)
-                window.setTimeout(() => setCopied(false), 1800)
-              })
+              void navigator.clipboard?.writeText(text).then(
+                () => {
+                  setCopied(true)
+                  window.setTimeout(() => setCopied(false), 1800)
+                },
+                () => undefined, // clipboard blocked by the browser: the text stays selectable in the box
+              )
             }}
           >
             {copied ? t('recovery.copied') : t('recovery.copy')}
