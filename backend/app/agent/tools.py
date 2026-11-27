@@ -1,6 +1,7 @@
 """Read-only LangChain tools (PLAN section 13). No tool writes; none is exposed for order creation."""
 from __future__ import annotations
 
+import contextvars
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from typing import Any
@@ -140,8 +141,13 @@ _executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="tool")
 
 
 def run_tool(tool: BaseTool, args: dict[str, Any], timeout: float = TOOL_TIMEOUT_SECONDS) -> BaseModel:
-    """Invoke a tool with a hard timeout. Raises on tool error/timeout (caller makes a ToolMessage)."""
-    fut = _executor.submit(tool.invoke, args)
+    """Invoke a tool with a hard timeout. Raises on tool error/timeout (caller makes a ToolMessage).
+
+    The worker thread runs in a copy of the caller's context so the active LangChain/LangGraph run (and with
+    it LangSmith's trace tree) is inherited; without it every tool call shows up as a separate root trace.
+    """
+    ctx = contextvars.copy_context()
+    fut = _executor.submit(ctx.run, tool.invoke, args)
     try:
         return fut.result(timeout=timeout)
     except FutureTimeout as e:

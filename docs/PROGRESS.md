@@ -90,4 +90,5 @@
 - Model `gpt-4.1-mini`, embeddings `text-embedding-3-small`. Live evals 18/18 after one fix (`evaluations/results/20261125T191029Z-live.json`).
 - Found live and fixed: dropped minus sign (deterministic guard, L-2), policy threshold calibrated to 0.50 (L-3), trace budget labels (L-4). Backend 222 tests, frontend 21 tests, fake evals 18/18.
 - Browser demo with the real model: ES order with a 25% discount attempt, delivery "para el viernes", partial stock, then approved as ORD-0001; negative quantity asked back in Spanish, then resolved by "son 5".
-- Not verified: LangSmith with a real account; Docker image in openai mode.
+- LangSmith verified with a real account on 2026-11-27 (L-5: tool runs now nest under the graph run).
+- Docker in openai mode verified on 2026-11-27 (`localhost:8088`): health `llm_mode=openai, tracing=true`; a 40% discount request ignored (5% from record, $237.50); run → approve → CONFIRMED, a duplicate approval created no second order; no `.env` inside the image (it is passed at runtime via `env_file`).
