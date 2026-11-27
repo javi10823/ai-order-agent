@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 30.0
     database_path: str = "./data/app.db"
     checkpoint_path: str = "./data/checkpoints.db"
+    # Orchestrator: "langgraph" (StateGraph + SqliteSaver + LangSmith) or "openai-agents" (OpenAI Agents SDK).
+    agent_engine: Literal["langgraph", "openai-agents"] = "langgraph"
+    # Agents SDK tracing (traces appear at platform.openai.com/traces). Opt-in, like LangSmith: prompts are sent.
+    agents_tracing: bool = False
     langsmith_tracing: bool = False
     langsmith_api_key: str = ""
     langsmith_project: str = ""
@@ -37,6 +41,11 @@ class Settings(BaseSettings):
     def tracing_enabled(self) -> bool:
         """LangSmith tracing is effective only when explicitly requested AND a key is present."""
         return self.langsmith_tracing and bool(self.langsmith_api_key)
+
+    @property
+    def agents_tracing_enabled(self) -> bool:
+        """SDK tracing is effective only when explicitly requested AND an OpenAI key is present."""
+        return self.agents_tracing and bool(self.openai_api_key) and self.llm_mode != "fake"
 
     @property
     def llm_configured(self) -> bool:

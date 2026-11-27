@@ -27,7 +27,7 @@ from typing import Any
 
 from sqlalchemy import func, select
 
-from app.agent.runner import AgentRunner
+from app.engine import build_runner
 from app.config import Settings, get_settings
 from app.database import init_db, make_engine, make_session_factory
 from app.domain.models import Customer, Order, Product
@@ -168,7 +168,7 @@ def evaluate(case: dict[str, Any], resp: AgentResponse, before: dict, after: dic
     return checks
 
 
-def run_case(case: dict[str, Any], mode: str, today: date, base_settings: Settings | None) -> dict[str, Any]:
+def run_case(case: dict[str, Any], mode: str, today: date, base_settings: Settings | None, engine_name: str = "langgraph") -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="eval-") as tmp:
         fields = dict(
             database_path=str(Path(tmp) / "app.db"),
@@ -176,21 +176,24 @@ def run_case(case: dict[str, Any], mode: str, today: date, base_settings: Settin
         )
         if mode == "live":
             assert base_settings is not None
-            settings = Settings(**{**base_settings.model_dump(), **fields, "llm_mode": "openai"}, _env_file=None)
-            from app.llm import get_chat_model  # noqa: PLC0415
-
-            factory = lambda: get_chat_model(settings)  # noqa: E731
+            settings = Settings(**{**base_settings.model_dump(), **fields, "llm_mode": "openai", "agent_engine": engine_name}, _env_file=None)
+            factory = None  # the engine's own default (real OpenAI model)
         else:
-            settings = Settings(_env_file=None, openai_api_key="", openai_model="", **fields)
+            settings = Settings(_env_file=None, openai_api_key="", openai_model="", agent_engine=engine_name, **fields)
             model = scripted_model(case)
-            factory = lambda: model  # noqa: E731
+            if engine_name == "openai-agents":
+                from app.agent_sdk.bridge import BridgeModel  # noqa: PLC0415
+
+                factory = lambda: BridgeModel(model)  # noqa: E731
+            else:
+                factory = lambda: model  # noqa: E731
         engine = make_engine(settings.database_path)
         init_db(engine)
         sf = make_session_factory(engine)
         embeddings = get_embeddings(settings)  # fake: offline hash embedding; live: OpenAIEmbeddings
         with sf() as s:
             seed_database(s, embeddings)
-        runner = AgentRunner(settings, sf, factory, today=lambda: today, embeddings=embeddings)
+        runner = build_runner(settings, sf, factory, today=lambda: today, embeddings=embeddings)
         before = snapshot(sf)
         t0 = time.perf_counter()
         error: str | None = None
@@ -255,8 +258,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run the deterministic evaluation dataset")
     ap.add_argument("--mode", choices=["fake", "live"], required=True)
     ap.add_argument("--case", help="run a single case id")
+    ap.add_argument("--engine", choices=["langgraph", "openai-agents"], default="langgraph", help="orchestrator to evaluate")
     args = ap.parse_args(argv)
-    for noisy in ("langgraph", "app"):  # keep the report readable; failures are reported by the assertions
+    for noisy in ("langgraph", "app", "openai.agents"):  # keep the report readable; failures are reported by the assertions
         logging.getLogger(noisy).setLevel(logging.ERROR)
 
     base_settings: Settings | None = None
@@ -265,9 +269,10 @@ def main(argv: list[str] | None = None) -> int:
         if not (base_settings.openai_api_key and base_settings.openai_model):
             print("live mode needs OPENAI_API_KEY and OPENAI_MODEL (environment or backend/.env). Nothing was run.", file=sys.stderr)
             return 2
-        from app.tracing import configure_tracing  # noqa: PLC0415
+        if args.engine == "langgraph":
+            from app.tracing import configure_tracing  # noqa: PLC0415
 
-        configure_tracing(base_settings)
+            configure_tracing(base_settings)
 
     data = json.loads(DATASET.read_text(encoding="utf-8"))
     today = date.fromisoformat(data["meta"]["today"])
@@ -280,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
 
     results = []
     for case in cases:
-        r = run_case(case, args.mode, today, base_settings)
+        r = run_case(case, args.mode, today, base_settings, args.engine)
         results.append(r)
         mark = "PASS" if r["passed"] else "FAIL"
         print(f"[{mark}] {r['id']:<42} {r['latency_ms']:>6} ms  {r['final_status']}")
@@ -290,14 +295,14 @@ def main(argv: list[str] | None = None) -> int:
 
     summary = summarize(results)
     print("\n=== summary ===")
-    print(f"mode={args.mode}  total={summary['total']}  passed={summary['passed']}  failed={summary['failed']}  pass_rate={summary['pass_rate']:.1%}")
+    print(f"engine={args.engine}  mode={args.mode}  total={summary['total']}  passed={summary['passed']}  failed={summary['failed']}  pass_rate={summary['pass_rate']:.1%}")
     print(f"latency ms: p50={summary['latency_ms']['p50']:.0f}  p95={summary['latency_ms']['p95']:.0f}  mean={summary['latency_ms']['mean']}")
     print(f"tokens: {summary['tokens']}")
 
     RESULTS.mkdir(exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    out = RESULTS / f"{stamp}-{args.mode}.json"
-    out.write_text(json.dumps({"mode": args.mode, "timestamp": stamp, "today": data["meta"]["today"], "summary": summary, "cases": results}, indent=2), encoding="utf-8")
+    out = RESULTS / f"{stamp}-{args.mode}-{args.engine}.json"
+    out.write_text(json.dumps({"engine": args.engine, "mode": args.mode, "timestamp": stamp, "today": data["meta"]["today"], "summary": summary, "cases": results}, indent=2), encoding="utf-8")
     print(f"results written to {out}")
     return 0 if summary["failed"] == 0 else 1
 

@@ -124,13 +124,8 @@ def test_partial_tool_failure_over_http_still_yields_a_deterministic_proposal(ma
     assert _count(session_factory, Order) == 0
 
 
-def test_total_tool_outage_over_http_fails_cleanly_and_cannot_be_approved(make_client, session_factory, monkeypatch):
-    import app.agent.nodes as nodes
-
-    def boom(*a, **k):
-        raise RuntimeError("down")
-
-    monkeypatch.setattr(nodes, "run_tool", boom)
+def test_total_tool_outage_over_http_fails_cleanly_and_cannot_be_approved(make_client, session_factory, break_tools):
+    break_tools(None, "down")
     fake = ScriptedChatModel(
         structured=[spanish_request()], tool_turns=[lookup_turn("Distribuidora Norte", ["Brasil", "Colombia", "Etiopía"])]
     )
@@ -192,9 +187,17 @@ def test_health_tracing_flag_follows_effective_setting(settings, session_factory
 
 
 # --------------------------------------------------------------------- another worker mid-approval
-def test_decision_waits_for_an_approval_in_flight_in_another_worker(make_runner):
-    """Checkpoint still says AWAITING_APPROVAL but the next step is persist_order: another process is writing."""
+def test_decision_waits_for_an_approval_in_flight_in_another_worker(make_runner, engine):
+    """Checkpoint still says AWAITING_APPROVAL but the next step is persist_order: another process is writing.
+
+    LangGraph-specific (it checkpoints between nodes). The Agents SDK engine saves state once, at the end of a step,
+    so there is no such window; its multi-worker safety is covered by tests/integration/test_sdk_engine.py.
+    """
+    import pytest
     from types import SimpleNamespace
+
+    if engine != "langgraph":
+        pytest.skip("LangGraph checkpoint window; see test_sdk_engine.py for the SDK engine")
 
     runner = make_runner(ScriptedChatModel())
     in_flight = SimpleNamespace(values={"status": ExecutionStatus.AWAITING_APPROVAL}, next=("persist_order",))

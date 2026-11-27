@@ -260,17 +260,8 @@ def test_llm_not_configured_fails_cleanly(make_runner, settings, session_factory
 
 
 # ---------------------------------------------------------------- tool budget / failures
-def test_tool_exception_becomes_tool_message_and_run_continues(make_runner, monkeypatch):
-    import app.agent.nodes as nodes
-
-    real = nodes.run_tool
-
-    def flaky(tool, args, *a, **k):
-        if tool.name == "search_products":
-            raise RuntimeError("db hiccup")
-        return real(tool, args, *a, **k)
-
-    monkeypatch.setattr(nodes, "run_tool", flaky)
+def test_tool_exception_becomes_tool_message_and_run_continues(make_runner, break_tools):
+    break_tools({"search_products"})
     fake = ScriptedChatModel(
         structured=[spanish_request()],
         tool_turns=[lookup_turn("Distribuidora Norte", ["Brasil", "Colombia", "Etiopía"])],
@@ -283,13 +274,8 @@ def test_tool_exception_becomes_tool_message_and_run_continues(make_runner, monk
     assert len(tool_msgs) == 3
 
 
-def test_all_tools_failing_is_tool_unavailable(make_runner, monkeypatch):
-    import app.agent.nodes as nodes
-
-    def boom(*a, **k):
-        raise RuntimeError("down")
-
-    monkeypatch.setattr(nodes, "run_tool", boom)
+def test_all_tools_failing_is_tool_unavailable(make_runner, break_tools):
+    break_tools(None, "down")
     fake = ScriptedChatModel(
         structured=[spanish_request()],
         tool_turns=[lookup_turn("Distribuidora Norte", ["Brasil", "Colombia", "Etiopía"])],

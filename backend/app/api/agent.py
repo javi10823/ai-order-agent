@@ -2,14 +2,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Request
 
-from app.agent.runner import AgentRunner
 from app.api.errors import ApiError
 from app.domain.schemas import AgentResponse, ApprovalDecision, ClarifyRequest, DecisionRequest, RunRequest
 
 router = APIRouter(prefix="/api/agent", tags=["agent"])
 
 
-def _runner(request: Request) -> AgentRunner:
+def _runner(request: Request):  # AgentRunner (LangGraph) or SdkAgentRunner: same public API
     return request.app.state.runner
 
 

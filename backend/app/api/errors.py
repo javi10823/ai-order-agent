@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.agent.runner import ExecutionNotFound, InvalidState, StaleDecision
+from app.pipeline.outcome import ExecutionNotFound, InvalidState, StaleDecision
 from app.services import order_service
 from app.domain.schemas import ErrorBody, ErrorResponse
 from app.logging import correlation_id_var

@@ -13,7 +13,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 import sqlite_vec
-from langchain_core.embeddings import Embeddings
+from app.embeddings import Embeddings
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, sessionmaker
 

@@ -25,9 +25,10 @@ def test_dataset_is_well_formed():
         assert c["expected_outcome"] in run_evals.OUTCOMES
 
 
-def test_fake_mode_passes_every_case(tmp_path):
-    assert run_evals.main(["--mode", "fake"]) == 0
-    out = next((tmp_path / "results").glob("*-fake.json"))
+@pytest.mark.parametrize("engine", ["langgraph", "openai-agents"])
+def test_fake_mode_passes_every_case(tmp_path, engine):
+    assert run_evals.main(["--mode", "fake", "--engine", engine]) == 0
+    out = next((tmp_path / "results").glob(f"*-fake-{engine}.json"))
     summary = json.loads(out.read_text())["summary"]
     assert summary["failed"] == 0 and summary["total"] >= 14
 

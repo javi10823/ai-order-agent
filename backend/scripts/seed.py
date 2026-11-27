@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from langchain_core.embeddings import Embeddings
+from app.embeddings import Embeddings
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
