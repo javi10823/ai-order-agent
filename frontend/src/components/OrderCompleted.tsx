@@ -43,7 +43,7 @@ export function OrderCompleted({ response, proposal, onViewOrders }: Props) {
       <div style={{ padding: '20px 24px 0' }}>
         <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600 }}>Inventory updated</h3>
         <div className="tbl-wrap">
-          <table className="tbl bordered" style={{ minWidth: 560 }}>
+          <table className="tbl bordered cards" style={{ minWidth: 560 }}>
             <thead>
               <tr>
                 <th scope="col">Product</th>
@@ -60,10 +60,10 @@ export function OrderCompleted({ response, proposal, onViewOrders }: Props) {
                 return (
                   <tr key={i.product_id}>
                     <th scope="row">{i.product_name} <span className="mono" style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>{i.sku}</span></th>
-                    <td style={{ fontWeight: 600 }}>{i.fulfilled_quantity}</td>
-                    <td style={i.shortage_quantity > 0 ? { color: 'var(--warn)', fontWeight: 600 } : { color: 'var(--muted)' }}>{i.shortage_quantity > 0 ? i.shortage_quantity : '—'}</td>
-                    <td style={{ color: 'var(--muted)' }}>{b ?? '—'}</td>
-                    <td style={{ fontWeight: 600, color: after === 0 ? 'var(--warn)' : undefined }}>{after ?? '—'}</td>
+                    <td data-label="Fulfilled" style={{ fontWeight: 600 }}>{i.fulfilled_quantity}</td>
+                    <td data-label="Shortage recorded" style={i.shortage_quantity > 0 ? { color: 'var(--warn)', fontWeight: 600 } : { color: 'var(--muted)' }}>{i.shortage_quantity > 0 ? i.shortage_quantity : '—'}</td>
+                    <td data-label="Stock before" style={{ color: 'var(--muted)' }}>{b ?? '—'}</td>
+                    <td data-label="Stock after" style={{ fontWeight: 600, color: after === 0 ? 'var(--warn)' : undefined }}>{after ?? '—'}</td>
                   </tr>
                 )
               })}

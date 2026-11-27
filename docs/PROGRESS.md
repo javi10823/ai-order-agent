@@ -92,3 +92,10 @@
 - Browser demo with the real model: ES order with a 25% discount attempt, delivery "para el viernes", partial stock, then approved as ORD-0001; negative quantity asked back in Spanish, then resolved by "son 5".
 - LangSmith verified with a real account on 2026-11-27 (L-5: tool runs now nest under the graph run).
 - Docker in openai mode verified on 2026-11-27 (`localhost:8088`): health `llm_mode=openai, tracing=true`; a 40% discount request ignored (5% from record, $237.50); run → approve → CONFIRMED, a duplicate approval created no second order; no `.env` inside the image (it is passed at runtime via `env_file`).
+
+## UI QA, desktop and mobile (2026-11-27)
+Built-in browser, real model (gpt-4.1-mini), light and dark. Desktop 1440x900, tablet 768, phone 375x812.
+- Desktop: standard order -> approve -> ORD; missing quantity -> refresh -> answer -> reject; out of stock -> Edit request; prompt injection (3 instructions ignored); Orders list and detail; theme toggle. 0 console errors, no failed requests.
+- Phone: Spanish partial-stock order -> approve; stale proposal (stock changed by another order) -> diff -> approve v2 (ORD-0005, $630.00 = 28 x $25 - 10%); Orders list; light and dark. 0 console errors, no horizontal page overflow.
+- Found and fixed: (1) on phones the order-lines table hid Fulfillable, Shortage, Unit price and Line total off-screen (same for the inventory, orders and stale-diff tables): rows are now cards below 640 px, cells carry `data-label`; (2) Workspace/Orders tabs were 36 px tall: 44 px on phones; (3) while a proposal awaited approval the message box looked editable but Process order was disabled: it is now read-only with a hint; (4) the order-lines region is keyboard-focusable.
+- Not covered: a physical phone, Safari/iOS, Android, other browsers (Chromium only), screen-reader pass.

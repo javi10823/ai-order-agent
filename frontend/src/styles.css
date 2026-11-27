@@ -26,7 +26,7 @@ h1, h2, h3, p, dl, dd, ol, ul, blockquote { margin: 0; }
 .area-a { flex: 1 1 300px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .area-b { flex: 999 1 560px; display: flex; flex-direction: column; scroll-margin-top: 16px; }
 .area-c { flex: 1 1 300px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-@media (max-width: 480px) { .hdr { padding: 12px 16px; } .main { padding: 16px; gap: 16px; } }
+@media (max-width: 480px) { .hdr { padding: 12px 16px; } .main { padding: 16px; gap: 16px; } .tab { min-height: 44px; } }
 
 /* type */
 .h-a { font-size: 15px; font-weight: 600; }
@@ -93,6 +93,18 @@ h1, h2, h3, p, dl, dd, ol, ul, blockquote { margin: 0; }
 .tbl tr.warn-row { background: var(--warnSoft); }
 .tbl tr.warn-row > :first-child { padding-left: 10px; }
 .tbl tr.warn-row > :last-child { padding-right: 10px; }
+/* Phones: wide tables hide their key columns off-screen, so show each row as a card (cells carry data-label). */
+@media (max-width: 640px) {
+  .tbl.cards { min-width: 0 !important; }
+  .tbl.cards caption { display: block; }
+  .tbl.cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tbl.cards, .tbl.cards tbody, .tbl.cards tr, .tbl.cards th, .tbl.cards td { display: block; }
+  .tbl.cards tbody tr { border: 1px solid var(--border); border-radius: 10px; padding: 12px !important; margin-bottom: 10px; }
+  .tbl.cards tbody tr.warn-row { border-color: var(--warn); }
+  .tbl.cards tbody th { padding: 0 0 8px !important; border: 0; text-align: left; }
+  .tbl.cards tbody td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0 !important; border: 0; text-align: right !important; }
+  .tbl.cards tbody td::before { content: attr(data-label); color: var(--muted); font-weight: 500; font-size: 13px; text-align: left; }
+}
 .sku { font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
 .compare { padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .cmp-box { padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); }

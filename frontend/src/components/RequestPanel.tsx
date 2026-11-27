@@ -88,7 +88,7 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
             id="ex"
             className="select"
             value={example}
-            disabled={locked}
+            disabled={locked || awaiting}
             onChange={(e) => {
               const ex = EXAMPLES.find((x) => x.id === e.target.value)
               setExample(e.target.value)
@@ -108,8 +108,8 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
           id="msg"
           className="textarea"
           rows={9}
-          readOnly={locked}
-          value={locked ? text : draft}
+          readOnly={locked || awaiting}
+          value={locked || awaiting ? text : draft}
           placeholder="Hi, this is Martin from Northern Coffee Distribution. I need 20 boxes of Brazil coffee…"
           aria-describedby="msg-count"
           onChange={(e) => {
@@ -119,9 +119,10 @@ export function RequestPanel({ response, draft, submitted, busy, onDraft, onProc
         />
         {!locked && (
           <div id="msg-count" className="num" style={{ display: 'flex', justifyContent: 'flex-end', fontSize: 12, color: tooLong ? 'var(--err)' : 'var(--muted)' }}>
-            <span>{formatCount(draft.length)} / {formatCount(MAX_MESSAGE_CHARS)}</span>
+            <span>{formatCount((awaiting ? text : draft).length)} / {formatCount(MAX_MESSAGE_CHARS)}</span>
           </div>
         )}
+        {awaiting && <p className="small">This request is waiting for your decision. Approve or reject the proposal, or press Clear to start a new request.</p>}
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <button type="button" className="btn btn-primary btn-flex" disabled={locked || !canProcess} aria-busy={locked} onClick={onProcess}>

@@ -53,7 +53,7 @@ export function OrdersView({ initialId }: { initialId: number | null }) {
         {orders && orders.length === 0 && <p className="sub" style={{ padding: '0 24px 24px' }}>No orders yet. Approve a proposal in the Workspace to create one.</p>}
         {orders && orders.length > 0 && (
           <div className="tbl-wrap" style={{ padding: '0 12px 12px' }}>
-            <table className="tbl bordered" style={{ minWidth: 600 }}>
+            <table className="tbl bordered cards" style={{ minWidth: 600 }}>
               <thead>
                 <tr>
                   <th scope="col" style={{ textAlign: 'left', padding: '10px 12px' }}>Order</th>
@@ -66,13 +66,13 @@ export function OrdersView({ initialId }: { initialId: number | null }) {
               <tbody>
                 {orders.map((o) => (
                   <tr key={o.id} style={{ background: o.id === selectedId ? 'var(--accentSoft)' : undefined }}>
-                    <td style={{ textAlign: 'left', padding: '6px 12px' }}>
+                    <td data-label="Order" style={{ textAlign: 'left', padding: '6px 12px' }}>
                       <button type="button" className="rowbtn mono" aria-pressed={o.id === selectedId} onClick={() => setSelectedId(o.id)}>{formatOrderId(o.id)}</button>
                     </td>
-                    <td style={{ textAlign: 'left', padding: '6px 12px', fontWeight: 500 }}>{o.customer_name}</td>
-                    <td style={{ textAlign: 'left', padding: '6px 12px', color: 'var(--muted)' }}>{formatDateTime(o.created_at)}</td>
-                    <td style={{ padding: '6px 12px', fontWeight: 600 }}>{formatMoney(o.total, o.currency)}</td>
-                    <td style={{ textAlign: 'left', padding: '6px 12px' }}><span className={`pill ${statusPill(o.status)}`} style={{ padding: '4px 9px' }}>{titleCase(o.status)}</span></td>
+                    <td data-label="Customer" style={{ textAlign: 'left', padding: '6px 12px', fontWeight: 500 }}>{o.customer_name}</td>
+                    <td data-label="Date" style={{ textAlign: 'left', padding: '6px 12px', color: 'var(--muted)' }}>{formatDateTime(o.created_at)}</td>
+                    <td data-label="Total" style={{ padding: '6px 12px', fontWeight: 600 }}>{formatMoney(o.total, o.currency)}</td>
+                    <td data-label="Status" style={{ textAlign: 'left', padding: '6px 12px' }}><span className={`pill ${statusPill(o.status)}`} style={{ padding: '4px 9px' }}>{titleCase(o.status)}</span></td>
                   </tr>
                 ))}
               </tbody>

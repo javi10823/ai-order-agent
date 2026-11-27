@@ -16,7 +16,7 @@ export function StaleProposalDiff({ previous, current }: { previous: OrderPropos
         </div>
       </div>
       <div className="tbl-wrap pad-x" style={{ paddingTop: 20 }}>
-        <table className="tbl bordered" style={{ minWidth: 600 }}>
+        <table className="tbl bordered cards" style={{ minWidth: 600 }}>
           <caption style={{ textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--muted)', paddingBottom: 8 }}>
             What changed between v{previous.version} and v{current.version}
           </caption>
@@ -31,8 +31,8 @@ export function StaleProposalDiff({ previous, current }: { previous: OrderPropos
             {d.rows.map((r) => (
               <tr key={r.label}>
                 <th scope="row" style={r.emphasis === 'total' ? { fontWeight: 600 } : undefined}>{r.label}</th>
-                <td style={{ color: 'var(--muted)', textDecoration: 'line-through' }}>{r.before}</td>
-                <td style={{ fontWeight: r.emphasis === 'total' ? 700 : 600, fontSize: r.emphasis === 'total' ? 20 : undefined, color: r.emphasis === 'warn' ? 'var(--warn)' : undefined }}>{r.after}</td>
+                <td data-label={`v${previous.version} (stale)`} style={{ color: 'var(--muted)', textDecoration: 'line-through' }}>{r.before}</td>
+                <td data-label={`v${current.version} (current)`} style={{ fontWeight: r.emphasis === 'total' ? 700 : 600, fontSize: r.emphasis === 'total' ? 20 : undefined, color: r.emphasis === 'warn' ? 'var(--warn)' : undefined }}>{r.after}</td>
               </tr>
             ))}
           </tbody>
