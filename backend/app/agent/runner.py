@@ -108,7 +108,9 @@ class AgentRunner:
         self._conn.close()
 
     # ------------------------------------------------------------------ public API
-    def run(self, message: str, execution_id: str | None = None) -> AgentResponse:
+    def run(self, message: str, execution_id: str | None = None, image_data_url: str | None = None) -> AgentResponse:
+        if image_data_url:
+            raise ValueError("image attachments need AGENT_ENGINE=openai-agents")
         exe_id = execution_id or uuid.uuid4().hex
         with self._lock(exe_id):
             init = {

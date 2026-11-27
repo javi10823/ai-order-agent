@@ -3,7 +3,19 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 
 from app.api.errors import ApiError
-from app.domain.schemas import AgentResponse, ApprovalDecision, ClarifyRequest, DecisionRequest, RunRequest
+from app.domain import recovery as recovery_domain
+from app.domain.dates import system_today
+from app.domain.schemas import (
+    AgentResponse,
+    ApprovalDecision,
+    ClarifyRequest,
+    DecisionRequest,
+    ExecutionStatus,
+    RecoveryResponse,
+    RunRequest,
+)
+from app.pipeline.outcome import InvalidState
+from app.services import recovery as recovery_service
 
 router = APIRouter(prefix="/api/agent", tags=["agent"])
 
@@ -46,3 +58,18 @@ def decision(execution_id: str, body: DecisionRequest, request: Request) -> Agen
 @router.get("/{execution_id}", response_model=AgentResponse)
 def get_execution(execution_id: str, request: Request) -> AgentResponse:
     return _runner(request).get(execution_id)
+
+
+@router.post("/{execution_id}/recovery", response_model=RecoveryResponse)
+def recovery(execution_id: str, request: Request) -> RecoveryResponse:
+    """Shortage recovery: substitutes, split-shipment ETA and a reply draft. Advisory; changes nothing."""
+    resp = _runner(request).get(execution_id)
+    p = resp.proposal
+    if p is None or not any(i.shortage_quantity > 0 for i in p.items) or resp.status not in (ExecutionStatus.AWAITING_APPROVAL, ExecutionStatus.FAILED):
+        raise InvalidState("Shortage recovery needs a proposal with a shortage that has not been approved yet", resp.status)
+    with request.app.state.session_factory() as s:
+        plan = recovery_domain.build_plan(s, p, system_today())
+    draft = recovery_service.make_draft(
+        request.app.state.settings, p, plan, resp.language, getattr(request.app.state, "recovery_model_factory", None)
+    )
+    return RecoveryResponse(plan=plan, draft=draft)

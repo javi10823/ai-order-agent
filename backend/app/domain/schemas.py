@@ -48,6 +48,9 @@ class WarningCode(StrEnum):
     PRICE_CHANGED = "PRICE_CHANGED"
     DISCOUNT_CHANGED = "DISCOUNT_CHANGED"
     DELIVERY_DATE_UNRESOLVED = "DELIVERY_DATE_UNRESOLVED"  # delivery text could not be turned into a date
+    QUANTITY_ANOMALY = "QUANTITY_ANOMALY"  # far above what this customer usually orders (history)
+    USUAL_ITEM_MISSING = "USUAL_ITEM_MISSING"  # a product the customer almost always orders is absent
+    REORDER_FROM_HISTORY = "REORDER_FROM_HISTORY"  # items taken from the last order ("lo de siempre")
 
 
 class IssueCandidate(BaseModel):
@@ -123,6 +126,8 @@ class ExtractedPurchaseRequest(BaseModel):
     price_requests: list[str] = Field(default_factory=list)
     approval_claims: list[str] = Field(default_factory=list)
     missing_information: list[str] = Field(default_factory=list)
+    # True when the sender asks for "the usual" / "lo de siempre" / "same as last time" without listing products.
+    repeat_last_order: bool = False
     language: Literal["en", "es"] = "en"
 
 
@@ -241,6 +246,9 @@ class ApprovalDecision(BaseModel):
     proposal_id: str
     proposal_version: int
     decision: Literal["APPROVE", "REJECT"]
+    # Who decided. The HTTP API never accepts this field (always "operator"); only the server-side autopilot policy
+    # sets "autopilot", and only after it evaluated the written policy (app/domain/autopilot.py).
+    actor: Literal["operator", "autopilot"] = "operator"
 
 
 # ---- Execution / API -----------------------------------------------------------------
@@ -307,6 +315,7 @@ class OrderOut(BaseModel):
     status: str
     requested_delivery_date: date | None = None
     notes: str | None = None
+    approved_by: str = "operator"  # "operator" (a person) or "autopilot" (written policy)
     created_at: datetime
     items: list[OrderItemOut] = Field(default_factory=list)
 
@@ -315,6 +324,7 @@ class AgentResponse(BaseModel):
     execution_id: str
     status: ExecutionStatus
     message: str
+    language: Literal["en", "es"] | None = None  # of the customer's message (from extraction)
     original_message: str | None = None
     clarification_question: str | None = None
     validation_issues: list[ValidationIssue] = Field(default_factory=list)
@@ -350,3 +360,62 @@ class ErrorBody(BaseModel):
 
 class ErrorResponse(BaseModel):
     error: ErrorBody
+
+
+# ---- Shortage recovery (advisory: nothing here changes a proposal, price, stock or approval) -----------------------
+
+
+class RestockOption(BaseModel):
+    """Stock already on order. `ship_now`/`ship_later` describe a split shipment of the SAME order."""
+
+    eta: date
+    quantity: int  # boxes arriving by `eta` (cumulative, capped at the shortage)
+    reference: str | None = None
+    covers_shortage: bool
+    ship_now_quantity: int
+    ship_later_quantity: int
+
+
+class SubstituteOption(BaseModel):
+    product_id: int
+    sku: str
+    name: str
+    unit_price: Money
+    currency: str
+    available: int
+    price_delta_percent: Money  # vs the product that is short (signed)
+    shared_aliases: list[str] = Field(default_factory=list)  # e.g. ["central america"]: why it is "similar"
+    quantity: int  # = the shortage it would cover
+    estimated_total: Money  # quantity x unit price, after the customer's discount
+
+
+class RecoveryLine(BaseModel):
+    product_id: int
+    sku: str
+    product_name: str
+    requested: int
+    fulfillable: int
+    shortage: int
+    restock: RestockOption | None = None
+    substitutes: list[SubstituteOption] = Field(default_factory=list)
+
+
+class RecoveryPlan(BaseModel):
+    execution_id: str
+    proposal_id: str
+    proposal_version: int
+    currency: str
+    lines: list[RecoveryLine]
+    at_risk_value: Money  # value of what cannot be shipped now, after the customer's discount
+
+
+class ReplyDraft(BaseModel):
+    subject: str
+    body: str
+    language: Literal["en", "es"]
+    source: Literal["model", "template"]  # "template" = the model's draft was missing or failed the numbers check
+
+
+class RecoveryResponse(BaseModel):
+    plan: RecoveryPlan
+    draft: ReplyDraft

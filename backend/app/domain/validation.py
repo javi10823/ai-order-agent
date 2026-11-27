@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.domain import history as history_mod
 from app.domain import matching
 from app.domain.matching import normalize
 from app.domain.models import Customer, Product
@@ -24,6 +25,7 @@ from app.domain.schemas import (
     PartialCustomer,
     PartialItem,
     PartialResolution,
+    RequestedItem,
     ValidationIssue,
     WarningCode,
 )
@@ -143,7 +145,18 @@ def validate_request(
 ) -> ValidationOutcome:
     out = ValidationOutcome()
     _validate_customer(session, req, out)
+    history = history_mod.load_history(session, out.customer.id) if out.customer is not None else None
+    reorder = False
+    if history is not None and req.repeat_last_order and not req.items:
+        last = history_mod.last_order_items(history)  # "lo de siempre": the items come from the customer's last order
+        if last is not None:
+            past_order, rows = last
+            req = req.model_copy(update={"items": [RequestedItem(product_reference=n, quantity=q, unit="boxes") for n, q in rows]})
+            out.warnings.append(history_mod.reorder_warning(past_order))
+            reorder = True
     _validate_items(session, req, out, source_texts or [])
+    if history is not None and not reorder:  # a repeat of the last order is not compared against itself
+        out.warnings.extend(history_mod.history_warnings(history, out.lines))
     _guardrail_warnings(req, out)
     return out
 

@@ -72,6 +72,7 @@ class Order(Base):
     status: Mapped[str] = mapped_column(String, nullable=False)
     requested_delivery_date: Mapped[date | None] = mapped_column(Date)
     notes: Mapped[str | None] = mapped_column(Text)
+    approved_by: Mapped[str] = mapped_column(String, nullable=False, default="operator", server_default="operator")
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
     items: Mapped[list[OrderItem]] = relationship(
@@ -100,6 +101,39 @@ class OrderItem(Base):
     line_total_cents: Mapped[int] = mapped_column(Integer, nullable=False)
 
     order: Mapped[Order] = relationship(back_populates="items")
+
+
+class IncomingStock(Base):
+    """Stock on its way (purchase orders already placed). Informational: used to suggest a split shipment and an ETA,
+    never to promise or reserve anything. The order service only ever reads `products.stock_quantity`."""
+
+    __tablename__ = "incoming_stock"
+    __table_args__ = (CheckConstraint("quantity>0", name="ck_incoming_quantity"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False)
+    eta: Mapped[date] = mapped_column(Date, nullable=False)
+    reference: Mapped[str | None] = mapped_column(String)
+
+
+class InboxMessage(Base):
+    """A message that arrived by email / WhatsApp / web and is processed in the background (inbox autopilot)."""
+
+    __tablename__ = "inbox_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source: Mapped[str] = mapped_column(String, nullable=False)  # email | whatsapp | web | voice | image
+    sender: Mapped[str] = mapped_column(String, nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    received_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False)  # QUEUED | PROCESSING | DONE | ERROR
+    execution_id: Mapped[str | None] = mapped_column(String)
+    reasons: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)  # why a person must look at it
+    risk: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    auto_approved: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    processing_ms: Mapped[int | None] = mapped_column(Integer)
+    attachment: Mapped[str | None] = mapped_column(String)  # "image" | "audio" when the text came from one
 
 
 class Policy(Base):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from app.embeddings import Embeddings
@@ -11,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database import init_db, make_engine, make_session_factory
-from app.domain.models import Base, Customer, Policy, Product
+from app.domain.models import Base, Customer, IncomingStock, Order, OrderItem, Policy, Product
 from app.llm import embedding_id, get_embeddings
 from app.services.policy_search import rebuild_index
 
@@ -55,6 +56,51 @@ def seed_database(session: Session, embeddings: Embeddings | None = None) -> Non
     session.commit()
 
 
+# Demo-only extras (CLI paths, not `seed_database`, so tests and evals keep an empty order history):
+# past orders so the agent can show customer memory, and stock on its way so it can propose a split shipment.
+DEMO_HISTORY: dict[str, list[dict[str, int]]] = {
+    "Northern Coffee Distribution": [
+        {"Brazil Coffee": 20, "Colombia Coffee": 10}, {"Brazil Coffee": 20, "Colombia Coffee": 10},
+        {"Brazil Coffee": 25, "Colombia Coffee": 10}, {"Brazil Coffee": 20, "Colombia Coffee": 12},
+        {"Brazil Coffee": 20, "Colombia Coffee": 10}, {"Brazil Coffee": 22, "Colombia Coffee": 10},
+    ],
+    "Urban Café Group": [{"House Blend": 10, "Honduras Coffee": 8}] * 4,
+    "Central Coffee Company": [{"Guatemala Coffee": 12, "House Blend": 8}] * 3,
+}
+DEMO_INCOMING = [("COF-ETH-001", 60, 6, "PO-2291"), ("COF-PER-001", 80, 10, "PO-2304"), ("COF-COL-001", 100, 14, "PO-2310")]
+
+
+def seed_demo_extras(session: Session, today: date | None = None) -> None:
+    """Idempotent: adds demo history and incoming stock only when there are none."""
+    today = today or date.today()
+    prods = {p.name: p for p in session.scalars(select(Product))}
+    if session.scalar(select(Order.id).limit(1)) is None:
+        for cname, orders in DEMO_HISTORY.items():
+            cust = session.scalar(select(Customer).where(Customer.name == cname))
+            if cust is None:
+                continue
+            for i, items in enumerate(orders):
+                created = datetime.combine(today - timedelta(days=7 * (len(orders) - i)), datetime.min.time()).replace(hour=9)
+                sub = sum(prods[n].unit_price_cents * q for n, q in items.items())
+                disc = round(sub * cust.discount_bps / 10000)
+                o = Order(
+                    execution_id=f"demo-history-{cust.id}-{i}", proposal_fingerprint="demo", proposal_version=1, customer_id=cust.id,
+                    subtotal_cents=sub, discount_bps=cust.discount_bps, discount_cents=disc, total_cents=sub - disc,
+                    currency="USD", status="CONFIRMED", created_at=created,
+                )
+                session.add(o)
+                session.flush()
+                for n, q in items.items():
+                    session.add(OrderItem(order_id=o.id, product_id=prods[n].id, requested_quantity=q, fulfilled_quantity=q,
+                                          shortage_quantity=0, unit_price_cents=prods[n].unit_price_cents,
+                                          line_total_cents=prods[n].unit_price_cents * q))
+    if session.scalar(select(IncomingStock.id).limit(1)) is None:
+        by_sku = {p.sku: p for p in prods.values()}
+        for sku, qty, days, ref in DEMO_INCOMING:
+            session.add(IncomingStock(product_id=by_sku[sku].id, quantity=qty, eta=today + timedelta(days=days), reference=ref))
+    session.commit()
+
+
 def _has_policies(session: Session) -> bool:
     return session.scalar(select(Policy.id).limit(1)) is not None
 
@@ -67,6 +113,7 @@ def reset(db_path: str, checkpoint_path: str, keep_checkpoints: bool, embeddings
     init_db(engine)
     with make_session_factory(engine)() as s:
         seed_database(s, embeddings)
+        seed_demo_extras(s)
     engine.dispose()
     if not keep_checkpoints:
         for suffix in ("", "-wal", "-shm"):
@@ -96,6 +143,7 @@ def main() -> None:
         init_db(engine)
         with make_session_factory(engine)() as sess:
             seed_database(sess, emb)
+            seed_demo_extras(sess)
         print(f"Seeded {s.database_path} (if empty) ({mode})")
 
 

@@ -140,6 +140,13 @@ class SdkAgentRunner:
 
         return step(state)
 
+    def _policy(self, state: dict[str, Any], d: ApprovalDecision) -> dict[str, Any]:
+        @instrumented("autopilot", "deterministic")
+        def step(_: dict[str, Any]) -> dict[str, Any]:
+            return {"_events": [{"title": f"Policy decision: {d.decision}", "detail": f"autopilot policy; proposal v{d.proposal_version}"}]}
+
+        return step(state)
+
     def _from_interpret(self, state: dict[str, Any]) -> dict[str, Any]:
         """extract -> resolve -> validate -> (clarification | build proposal)."""
         rc = self._run_config(state["execution_id"])
@@ -163,7 +170,7 @@ class SdkAgentRunner:
         return {**state, "awaiting": "approval"}
 
     # ------------------------------------------------------------------ public API
-    def run(self, message: str, execution_id: str | None = None) -> AgentResponse:
+    def run(self, message: str, execution_id: str | None = None, image_data_url: str | None = None) -> AgentResponse:
         exe_id = execution_id or uuid.uuid4().hex
         with self._lock(exe_id):
             state: dict[str, Any] = {
@@ -173,6 +180,7 @@ class SdkAgentRunner:
                 "status": ExecutionStatus.RECEIVED,
                 "events": [],
                 "awaiting": None,
+                "image_data_url": image_data_url,
             }
             return self._finish(exe_id, state, lambda s: self._first(s))
 
@@ -235,7 +243,10 @@ class SdkAgentRunner:
 
             def go(s: dict[str, Any]) -> dict[str, Any]:
                 s = {**s, "approval_decision": payload, "awaiting": None}
-                s = self._apply(s, self._human(s, "await_approval", f"Human decision: {payload.decision}", f"proposal v{payload.proposal_version}"))
+                if payload.actor == "autopilot":
+                    s = self._apply(s, self._policy(s, payload))
+                else:
+                    s = self._apply(s, self._human(s, "await_approval", f"Human decision: {payload.decision}", f"proposal v{payload.proposal_version}"))
                 if payload.decision == "REJECT":
                     return self._apply(s, self.steps["rejected"](s))
                 s = self._apply(s, self.steps["persist_order"](s))

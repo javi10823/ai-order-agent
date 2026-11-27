@@ -79,6 +79,7 @@ def _rows_to_out(order_row, items_rows, customer_name: str) -> OrderOut:
         status=order_row["status"],
         requested_delivery_date=_to_date(order_row["requested_delivery_date"]),
         notes=order_row["notes"],
+        approved_by=order_row["approved_by"] if "approved_by" in order_row.keys() else "operator",
         created_at=_to_dt(order_row["created_at"]),
         items=[
             OrderItemOut(
@@ -272,15 +273,15 @@ def _decrement_stock(conn: Connection, fresh: FreshState) -> int | None:
     return None
 
 
-def _insert_order(conn: Connection, proposal: OrderProposal, fresh: FreshState) -> int:
+def _insert_order(conn: Connection, proposal: OrderProposal, fresh: FreshState, approved_by: str = "operator") -> int:
     sub = sum(money_to_cents(i.line_total) for i in fresh.items)
     disc = pricing.discount_cents(sub, fresh.customer.discount_bps)
     res = conn.execute(
         text(
             "INSERT INTO orders (execution_id, proposal_fingerprint, proposal_version, customer_id, "
             "subtotal_cents, discount_bps, discount_cents, total_cents, currency, status, "
-            "requested_delivery_date, notes, created_at) VALUES (:e, :fp, :v, :cid, :sub, :bps, :disc, :tot, "
-            ":cur, :st, :d, :n, :ts)"
+            "requested_delivery_date, notes, approved_by, created_at) VALUES (:e, :fp, :v, :cid, :sub, :bps, :disc, :tot, "
+            ":cur, :st, :d, :n, :by, :ts)"
         ),
         {
             "e": proposal.execution_id,
@@ -295,6 +296,7 @@ def _insert_order(conn: Connection, proposal: OrderProposal, fresh: FreshState) 
             "st": ORDER_STATUS,
             "d": proposal.requested_delivery_date.isoformat() if proposal.requested_delivery_date else None,
             "n": proposal.customer_notes,
+            "by": approved_by,
             "ts": datetime.now(UTC).replace(tzinfo=None).isoformat(sep=" "),
         },
     )
@@ -361,7 +363,7 @@ def create_order(
                 conn.exec_driver_sql("ROLLBACK")
                 raise StaleProposal(fresh, changes)
 
-            order_id = _insert_order(conn, proposal, fresh)
+            order_id = _insert_order(conn, proposal, fresh, decision.actor)
             _insert_items(conn, order_id, fresh)
             conn.exec_driver_sql("COMMIT")
         except StaleProposal:

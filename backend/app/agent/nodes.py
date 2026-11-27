@@ -271,7 +271,11 @@ def make_nodes(deps: AgentDeps) -> dict[str, Callable[[AgentState], dict[str, An
         decision = ApprovalDecision.model_validate(raw)
         return {
             "approval_decision": decision,
-            "_events": [{"title": f"Human decision: {decision.decision}", "detail": f"proposal v{decision.proposal_version}"}],
+            "_events": [
+                {"title": f"Policy decision: {decision.decision}", "detail": f"autopilot policy; proposal v{decision.proposal_version}", "kind": "deterministic"}
+                if decision.actor == "autopilot"
+                else {"title": f"Human decision: {decision.decision}", "detail": f"proposal v{decision.proposal_version}"}
+            ],
         }
 
     return {

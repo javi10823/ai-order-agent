@@ -98,7 +98,9 @@ def extract(state: dict[str, Any], model_factory: ModelFactory, run_config: RunC
     except Exception as e:  # noqa: BLE001 - LLMNotConfigured or provider init error
         return {**_fail("LLM_NOT_CONFIGURED", str(e)), "events": [_ev("interpret", "LLM unavailable", str(e), started0, 0)]}
     first = prompts.interpret_user_prompt(state["original_message"], state.get("conversation_context", []))
-    items: list[dict[str, str]] = [{"role": "user", "content": first}]
+    image = state.get("image_data_url")
+    content: Any = first if not image else [{"type": "input_text", "text": first}, {"type": "input_image", "image_url": image, "detail": "high"}]
+    items: list[dict[str, Any]] = [{"role": "user", "content": content}]
     meta = _meta(state).model_copy()
     events: list[Any] = []
     tokens_in = tokens_out = 0

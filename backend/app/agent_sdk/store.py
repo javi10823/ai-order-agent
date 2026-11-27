@@ -56,6 +56,7 @@ class PersistedState(BaseModel):
     execution_metadata: ExecutionMetadata = Field(default_factory=ExecutionMetadata)
     error: ErrorInfo | None = None
     events: list[ExecutionEvent] = Field(default_factory=list)
+    image_data_url: str | None = None  # an order received as a photo; re-sent to the model after a clarification
     awaiting: Awaiting = None
 
 

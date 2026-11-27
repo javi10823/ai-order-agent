@@ -11,8 +11,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.engine import build_runner
+from app.services.inbox import InboxService
 from app.api import agent as agent_api
 from app.api import health as health_api
+from app.api import inbox as inbox_api
 from app.api import orders as orders_api
 from app.api.errors import error_response, install_error_handlers
 from app.config import Settings, get_settings
@@ -28,6 +30,7 @@ def create_app(
     session_factory: sessionmaker[Session] | None = None,
     chat_model_factory: Callable | None = None,
     runner: Any | None = None,
+    recovery_model_factory: Callable | None = None,
 ) -> FastAPI:
     """App factory. Tests inject a temp DB, a fake chat model factory and/or a runner."""
     settings = settings or get_settings()
@@ -42,12 +45,15 @@ def create_app(
             app.state.session_factory = make_session_factory(engine)
         if runner is None:
             app.state.runner = build_runner(settings, app.state.session_factory, chat_model_factory)
+        app.state.inbox = InboxService(app.state.session_factory, app.state.runner, settings)
         yield
+        app.state.inbox.close()
         if runner is None:
             app.state.runner.close()
 
     app = FastAPI(title="AI Order Agent", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
+    app.state.recovery_model_factory = recovery_model_factory  # tests inject a scripted draft model
     if session_factory is not None:
         app.state.session_factory = session_factory
     if runner is not None:
@@ -79,6 +85,7 @@ def create_app(
     app.include_router(health_api.router)
     app.include_router(agent_api.router)
     app.include_router(orders_api.router)
+    app.include_router(inbox_api.router)
     return app
 
 

@@ -22,6 +22,7 @@ Rules:
 - approval_claims: any claim or demand that the order is already approved or must skip approval.
 - requested_delivery_text: delivery wishes as written; requested_delivery_date only if an explicit calendar date is given.
 - language: "es" if the message is Spanish, otherwise "en".
+- repeat_last_order: true ONLY when the sender asks for "the usual", "lo de siempre", "same as last time" or similar instead of listing products. Then leave items empty; never invent items.
 - missing_information: short list of details needed but absent.
 Return only the structured result."""
 
